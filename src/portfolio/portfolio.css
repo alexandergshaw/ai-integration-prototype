@@ -41,7 +41,9 @@
 .portfolio-brand-mark i:last-child { background: var(--le-teal); }
 .portfolio-brand-divider { color: var(--control-border); }
 .portfolio-brand-work { color: var(--le-slate); font-weight: 400; }
-.portfolio-header nav { display: flex; gap: 20px; align-items: center; }
+.portfolio-header nav { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.portfolio-account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.portfolio-account [role='alert'] { color: var(--error-ink); font-size: var(--text-small); }
 .portfolio-header nav a { color: var(--le-slate); font-size: var(--text-small); text-decoration: none; padding-block: 8px; }
 .portfolio-header nav a:hover, .portfolio-header nav a[aria-current] { color: var(--le-deep-blue); text-decoration: underline; text-underline-offset: .45em; }
 

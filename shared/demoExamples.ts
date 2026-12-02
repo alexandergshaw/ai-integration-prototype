@@ -39,7 +39,7 @@ const examples: Record<CoachAction, Suggestion> = {
   suggest_activity: {
     action: 'suggest_activity',
     activity: {
-      name: 'Rehearse making hundredths visible',
+      name: 'Rehearse Making Hundredths Visible',
       objective: 'Practice eliciting an explanation of why three tenths of four tenths is twelve hundredths, without treating procedural wording as proof of a misconception.',
       steps: [
         { minutes: 3, instruction: 'Individually label a whole 10 by 10 grid, shade four rows as four tenths, and mark three tenths of that region using three columns. Label the overlap.' },

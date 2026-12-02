@@ -38,7 +38,7 @@ function escapeHtml(value: string) {
 
 function portfolioPages(): Plugin {
   const pages = [
-    { path: '/work/', title: 'All work · Instructional practice', description: 'Browse examples about teaching, coaching, and professional learning.' },
+    { path: '/work/', title: 'All Work · Instructional Practice', description: 'Browse examples about teaching, coaching, and professional learning.' },
     ...publishedExamples.map(example => ({
       path: examplePath(example.slug), title: `${example.name} · ${example.title}`, description: example.summary,
     })),

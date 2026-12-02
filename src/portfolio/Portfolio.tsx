@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { changeSession } from '../components/session'
 import { AreaModel } from './AreaModel'
 import { InquiryWalkthrough } from './InquiryWalkthrough'
 import { examplePath, inquiryDemoPath, publishedExamples, resolvePortfolioPage } from './catalog'
@@ -10,9 +11,9 @@ function Cover({ example }: { example: PortfolioExample }) {
 
   return <div className="portfolio-cover portfolio-cover--inquiry">
     <div className="portfolio-cover-paper">
-      <span className="portfolio-cover-subject">Grade 5 · Decimal multiplication</span>
+      <span className="portfolio-cover-subject">Grade 5 · Decimal Multiplication</span>
       <div className="portfolio-cover-figure">
-        <div className="portfolio-cover-math" aria-hidden="true"><span>0.3 × 0.4</span><strong>0.12</strong><small>12 hundredths</small></div>
+        <div className="portfolio-cover-math" aria-hidden="true"><span>0.3 × 0.4</span><strong>0.12</strong><small>12 Hundredths</small></div>
         <AreaModel />
       </div>
     </div>
@@ -38,24 +39,46 @@ function Gallery({ examples, title, showCovers = true }: { examples: readonly Po
   </section>
 }
 
-function PortfolioFrame({ page, children }: { page: 'home' | 'index' | 'example' | 'missing'; children: ReactNode }) {
+function SignOut({ onSuccess }: { onSuccess: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  return <div className="portfolio-account">
+    <button type="button" className="portfolio-button portfolio-button--secondary" disabled={busy} onClick={async () => {
+      setBusy(true)
+      setError(false)
+      try {
+        const response = await changeSession('DELETE', {})
+        if (!response.ok) throw new Error('Sign-out failed.')
+        onSuccess()
+      } catch {
+        setError(true)
+      } finally {
+        setBusy(false)
+      }
+    }}>{busy ? 'Signing Out…' : 'Sign Out'}</button>
+    {error && <span role="alert">Could not sign out. Please try again.</span>}
+  </div>
+}
+
+function PortfolioFrame({ page, children, onSignOut }: { page: 'home' | 'index' | 'example' | 'missing'; children: ReactNode; onSignOut?: () => void }) {
   return <>
-    <a className="portfolio-skip" href="#portfolio-main">Skip to content</a>
+    <a className="portfolio-skip" href="#portfolio-main">Skip to Content</a>
     <header className="portfolio-header">
       <div className="portfolio-wrap portfolio-header-inner">
         <a className="portfolio-brand" href="/">
           <span className="portfolio-brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
-          Instructional practice<span className="portfolio-brand-divider" aria-hidden="true">/</span><span className="portfolio-brand-work">Portfolio</span>
+          Instructional Practice<span className="portfolio-brand-divider" aria-hidden="true">/</span><span className="portfolio-brand-work">Portfolio</span>
         </a>
-        <nav aria-label="Portfolio navigation">
+        <nav aria-label="Portfolio Navigation">
           <a href="/" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
-          <a href="/work/" aria-current={page === 'index' ? 'page' : undefined}>All work</a>
+          <a href="/work/" aria-current={page === 'index' ? 'page' : undefined}>All Work</a>
+          {onSignOut ? <SignOut onSuccess={onSignOut} /> : null}
         </nav>
       </div>
     </header>
     <main id="portfolio-main" tabIndex={-1}>{children}</main>
     <footer className="portfolio-footer">
-      <div className="portfolio-wrap"><span>Instructional practice portfolio</span><a href="/work/">Browse all work</a></div>
+      <div className="portfolio-wrap"><span>Instructional Practice Portfolio</span><a href="/work/">Browse All Work</a></div>
     </footer>
   </>
 }
@@ -65,13 +88,13 @@ function ExampleDetail({ example }: { example: PortfolioExample }) {
     <div className="portfolio-band">
       <header className="portfolio-wrap portfolio-hero portfolio-hero--example">
         <div>
-          <a className="portfolio-back" href="/work/">← All work</a>
+          <a className="portfolio-back" href="/work/">← All Work</a>
           <p className="portfolio-label">{example.name} · {example.status}</p>
           <h1>{example.title}</h1>
           <p className="portfolio-lead">{example.summary}</p>
           <div className="portfolio-actions">
-            <a className="portfolio-button portfolio-button--primary" href="#walkthrough">{example.artifact.kind === 'inquiry-walkthrough' ? 'Walk through the example' : 'View the illustration'}</a>
-            {example.liveDemo ? <a className="portfolio-button portfolio-button--secondary" href={example.liveDemo}>Open the live workspace <span aria-hidden="true">↗</span></a> : null}
+            <a className="portfolio-button portfolio-button--primary" href="#walkthrough">{example.artifact.kind === 'inquiry-walkthrough' ? 'Walk Through the Example' : 'View the Illustration'}</a>
+            {example.liveDemo ? <a className="portfolio-button portfolio-button--secondary" href={example.liveDemo}>Open the Live Workspace <span aria-hidden="true">↗</span></a> : null}
           </div>
         </div>
         <Cover example={example} />
@@ -79,12 +102,12 @@ function ExampleDetail({ example }: { example: PortfolioExample }) {
     </div>
     <div className="portfolio-wrap portfolio-detail">
       <section className="portfolio-context" aria-labelledby="portfolio-question">
-        <div><h2 id="portfolio-question">The instructional question</h2><p>{example.instructionalQuestion}</p></div>
+        <div><h2 id="portfolio-question">The Instructional Question</h2><p>{example.instructionalQuestion}</p></div>
         <dl><dt>Audience</dt><dd>{example.audience.join(', ')}</dd><dt>Contribution</dt><dd>{example.contribution}</dd></dl>
       </section>
       <section id="walkthrough" className="portfolio-walkthrough" aria-labelledby="walkthrough-title">
         {example.artifact.kind === 'inquiry-walkthrough' ? <>
-          <h2 id="walkthrough-title">Walk through the example</h2>
+          <h2 id="walkthrough-title">Walk Through the Example</h2>
           <p className="portfolio-section-intro">Explore three decisions using fictional data and built-in guidance.</p>
           <InquiryWalkthrough />
         </> : <>
@@ -93,11 +116,11 @@ function ExampleDetail({ example }: { example: PortfolioExample }) {
         </>}
       </section>
       {example.discussionPrompts?.length ? <section className="portfolio-discussion" aria-labelledby="portfolio-discussion-title">
-        <h2 id="portfolio-discussion-title">Discuss with your team</h2>
+        <h2 id="portfolio-discussion-title">Discuss With Your Team</h2>
         <ul>{example.discussionPrompts.map(({ role, question }) => <li key={role}><h3>{role}</h3><p>{question}</p></li>)}</ul>
       </section> : null}
       <section className="portfolio-sources" aria-labelledby="portfolio-sources-title">
-        <h2 id="portfolio-sources-title">Sources and limits</h2>
+        <h2 id="portfolio-sources-title">Sources and Limits</h2>
         <p>{example.limits}</p>
         <ul>{example.sources.map(source => <li key={source.href}><a href={source.href}>{source.title}</a></li>)}</ul>
       </section>
@@ -105,34 +128,34 @@ function ExampleDetail({ example }: { example: PortfolioExample }) {
   </>
 }
 
-export function Portfolio({ pathname, examples = publishedExamples }: { pathname: string; examples?: readonly PortfolioExample[] }) {
+export function Portfolio({ pathname, examples = publishedExamples, onSignOut }: { pathname: string; examples?: readonly PortfolioExample[]; onSignOut?: () => void }) {
   const route = resolvePortfolioPage(pathname, examples)
 
-  if (route.page === 'example') return <PortfolioFrame page="example"><ExampleDetail example={route.example} /></PortfolioFrame>
-  if (route.page === 'missing') return <PortfolioFrame page="missing"><div className="portfolio-wrap portfolio-index"><h1>Example unavailable</h1><a href="/work/">Browse all work</a></div></PortfolioFrame>
-  if (route.page === 'index') return <PortfolioFrame page="index">
-    <div className="portfolio-band"><header className="portfolio-wrap portfolio-index"><h1>All work</h1><p className="portfolio-lead">Browse examples by the instructional questions they explore.</p></header></div>
-    <div className="portfolio-wrap"><Gallery examples={examples} title="Published examples" /></div>
+  if (route.page === 'example') return <PortfolioFrame page="example" onSignOut={onSignOut}><ExampleDetail example={route.example} /></PortfolioFrame>
+  if (route.page === 'missing') return <PortfolioFrame page="missing" onSignOut={onSignOut}><div className="portfolio-wrap portfolio-index"><h1>Example Unavailable</h1><a href="/work/">Browse All Work</a></div></PortfolioFrame>
+  if (route.page === 'index') return <PortfolioFrame page="index" onSignOut={onSignOut}>
+    <div className="portfolio-band"><header className="portfolio-wrap portfolio-index"><h1>All Work</h1><p className="portfolio-lead">Browse examples by the instructional questions they explore.</p></header></div>
+    <div className="portfolio-wrap"><Gallery examples={examples} title="Published Examples" /></div>
   </PortfolioFrame>
 
   const featured = examples[0]
-  return <PortfolioFrame page="home">
+  return <PortfolioFrame page="home" onSignOut={onSignOut}>
     <div className="portfolio-band">
       <div className="portfolio-wrap portfolio-hero">
         <div className="portfolio-hero-copy">
-          <h1>Selected work for instructional practice</h1>
+          <h1>Projects</h1>
           <p className="portfolio-lead">Examples for exploring decisions about teaching, coaching, and professional learning.</p>
           <div className="portfolio-actions">
-            <a className="portfolio-button portfolio-button--primary" href="/work/">Browse all work <span aria-hidden="true">→</span></a>
-            {examples.some(example => example.liveDemo === inquiryDemoPath) ? <a className="portfolio-button portfolio-button--secondary" href={inquiryDemoPath}>Open Inquiry workspace <span aria-hidden="true">↗</span></a> : null}
+            <a className="portfolio-button portfolio-button--primary" href="/work/">Browse All Work <span aria-hidden="true">→</span></a>
+            {examples.some(example => example.liveDemo === inquiryDemoPath) ? <a className="portfolio-button portfolio-button--secondary" href={inquiryDemoPath}>Open Inquiry Workspace <span aria-hidden="true">↗</span></a> : null}
           </div>
         </div>
         {featured ? <figure className="portfolio-feature">
           <Cover example={featured} />
-          <figcaption><strong>{featured.name}</strong><a href={examplePath(featured.slug)}>Explore the example <span aria-hidden="true">→</span></a></figcaption>
+          <figcaption><strong>{featured.name}</strong><a href={examplePath(featured.slug)}>Explore the Example <span aria-hidden="true">→</span></a></figcaption>
         </figure> : null}
       </div>
     </div>
-    <div className="portfolio-wrap"><Gallery examples={examples} title="Selected examples" showCovers={false} /></div>
+    <div className="portfolio-wrap"><Gallery examples={examples} title="Selected Examples" showCovers={false} /></div>
   </PortfolioFrame>
 }

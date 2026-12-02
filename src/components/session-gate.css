@@ -1,0 +1,36 @@
+.session-content { display: contents; }
+.session-content[hidden] { display: none; }
+
+.session-gate {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 5vw, 40px);
+  background: var(--le-warm);
+  color: var(--le-slate);
+}
+
+.session-card {
+  width: min(100%, 540px);
+  min-width: 0;
+  padding: clamp(18px, 4vw, 40px);
+  background: var(--le-white);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--le-teal);
+  border-radius: 12px;
+  color: var(--le-ink);
+}
+
+.session-card h1 { margin: 0 0 12px; }
+.session-card > p { margin: 0; color: var(--le-slate); }
+.session-card > .session-brand { margin-bottom: 16px; color: var(--le-deep-blue); font-weight: 700; }
+.session-card form { display: grid; gap: 12px; margin-top: 24px; }
+.session-card label { font-weight: 600; }
+.session-password { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.session-password input { min-width: 0; padding: 10px; border: 1px solid var(--control-border); border-radius: 6px; }
+.session-visibility { border: 1px solid var(--control-border); border-radius: 6px; padding: 8px; background: var(--le-white); color: var(--le-deep-blue); font-weight: 600; }
+.session-visibility:hover { background: var(--le-warm); text-decoration: underline; }
+.session-submit { min-height: 44px; padding: 8px 12px; border: 1px solid transparent; border-radius: 6px; background: var(--le-deep-blue); color: var(--le-white); font-weight: 600; }
+.session-submit:hover:enabled { background: var(--primary-hover); }
+.session-submit:disabled { background: #e2e9e9; color: var(--le-slate); }
+.session-error { margin: 0; padding: 10px; background: var(--error-surface); color: var(--error-ink); border: 1px solid var(--error-border); border-radius: 6px; font-size: var(--text-small); }
