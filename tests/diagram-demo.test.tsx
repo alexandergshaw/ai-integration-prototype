@@ -8,8 +8,8 @@ type Region = 'source' | 'draft'
 
 afterEach(cleanup)
 
-function Pair({ name }: { name: string }) {
-  return <DiagramDemo<Region> diagramTitle={`${name} diagram`} viewTitle={`${name} workspace`}
+function Pair({ name, interaction }: { name: string; interaction?: 'select' | 'preview' }) {
+  return <DiagramDemo<Region> diagramTitle={`${name} diagram`} viewTitle={`${name} workspace`} interaction={interaction}
     renderDiagram={hotspot => <>
       <button {...hotspot('source')}>Source</button>
       <button {...hotspot('draft')}>Draft</button>
@@ -69,4 +69,29 @@ test('pins a selection without disabling the view and can clear it without leavi
   await user.keyboard('{Enter}')
   expect(draft.getAttribute('aria-pressed')).toBe('false')
   expect(targets()).toHaveLength(0)
+})
+
+test('preview mode highlights only during hover, keyboard focus, or a touch hold', async () => {
+  const user = userEvent.setup()
+  render(<Pair name="Preview" interaction="preview" />)
+  const source = screen.getByRole('button', { name: 'Source' })
+  const highlights = () => document.querySelectorAll('[data-diagram-demo-highlight]')
+
+  await user.hover(source)
+  await user.click(source)
+  expect(highlights()).toHaveLength(1)
+  expect(source.hasAttribute('aria-pressed')).toBe(false)
+  await user.unhover(source)
+  expect(highlights()).toHaveLength(0)
+
+  fireEvent.pointerDown(source, { pointerType: 'touch' })
+  expect(highlights()).toHaveLength(1)
+  fireEvent.pointerUp(source, { pointerType: 'touch' })
+  expect(highlights()).toHaveLength(0)
+
+  await user.tab()
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Draft' }))
+  expect(highlights()).toHaveLength(2)
+  await user.tab()
+  expect(highlights()).toHaveLength(0)
 })

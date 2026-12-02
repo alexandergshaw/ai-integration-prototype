@@ -1,4 +1,4 @@
-# Inquiry: a three-minute VATT demo
+# AI Integrated Coaching Tool · Three-Minute VATT Demo
 
 Before the interview, deploy via the README, enter the demo code, and verify the live provider. Use only fictional input. Leave room for provider latency; never describe a failed or mocked call as live success.
 
@@ -8,7 +8,7 @@ This is a focused demo of the Value Add of Technology on Teaching (VATT): AI off
 
 “This demonstrates VATT: AI can support educator thinking, but the educator owns the decision. The data is fictional.”
 
-Point to October 28, four classrooms, 96 responses: 68/96 correct products; 29/96 adequate explanations. These are separate hypothetical rubric measures, with unknown overlap. Show the area model and work-C's procedural wording.
+Open **Evidence & Lesson Context**. Point to October 28, four classrooms, 96 responses: 68/96 correct products; 29/96 adequate explanations. These are separate hypothetical rubric measures, with unknown overlap. Show the area model and work-C's procedural wording.
 
 Edit Your Interpretation: “Some students may understand the area model but struggle to express why each overlapping cell is a hundredth.”
 
@@ -20,9 +20,9 @@ Click **Challenge My Interpretation**. Inspect the actual returned hypothesis, p
 
 “This is a hypothesis to investigate, not a causal diagnosis.”
 
-Click **Reject Suggestion**. Point to the unchanged interpretation and inquiry; expand the rejected decision in the trail. “Rejecting is valid and does not block me.”
+Click **Reject Suggestion**. Return to **1 Challenge** to inspect the unchanged interpretation. Open **Your Decision Trail**, then expand the rejected decision. “Rejecting is valid and does not block me.”
 
-Return to **1 Challenge**, click **Try Another Challenge**, and inspect this fresh live response. Click **Accept Suggestion**. “The proposed interpretation is copied into my editable draft; it is not confirmed.” Inspect or edit it, then click **Confirm Interpretation and Continue**.
+Click **Try Another Challenge**, and inspect this fresh live response. Click **Accept Suggestion**. “The proposed interpretation is copied into my editable draft; it is not confirmed.” Inspect or edit it, then click **Confirm Interpretation and Continue**.
 
 ## 1:10–1:45 · Refine, then confirm
 
@@ -30,7 +30,7 @@ Click **Suggest a Stronger PLC Question**—a separate live call. Read the propo
 
 “AI acceptance is not confirmation. I own this wording.”
 
-Click **Confirm inquiry**. Point to **Educator confirmed · Request context**.
+Click **Confirm inquiry**. Point to the **Confirmed PLC Question** above the activity draft.
 
 ## 1:45–2:30 · Rehearse one mathematical idea
 
@@ -46,7 +46,7 @@ Return to **2 Refine**, change the inquiry, and click **Confirm inquiry** again.
 
 “The coach chooses what to bring to discussion; the team still decides the classroom change. Rejected AI is never silently reused as accepted context. Historical one-classroom observations are excluded, and we make no causal claims from these fixtures.”
 
-Close on the decision trail. **Reset Demo** clears session-local drafts for repetition.
+Open **Your Decision Trail** to revisit the decisions. **Reset Demo** clears session-local drafts for repetition.
 
 ## Complete all three steps without AI
 

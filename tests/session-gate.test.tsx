@@ -49,16 +49,16 @@ it('rechecks a restored example page and removes the view when its session is go
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
-it('retains an edited walkthrough while rechecking a valid restored session', async () => {
+it('retains the coaching player while rechecking a valid restored session', async () => {
   let finishCheck!: (response: Response) => void
   const recheck = new Promise<Response>(resolve => { finishCheck = resolve })
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(session(true)).mockReturnValueOnce(recheck))
   render(<SessionGate>{() => <Portfolio pathname="/work/inquiry/" />}</SessionGate>)
 
-  const draft = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'Your Interpretation Draft' })
-  fireEvent.change(draft, { target: { value: 'My own draft.' } })
+  const player = await screen.findByRole('group', { name: 'Example Playback' })
   fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }))
   expect(screen.queryByRole('heading', { name: 'From Student Evidence to a PLC Rehearsal' })).toBeNull()
   finishCheck(session(true))
-  expect((await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'Your Interpretation Draft' })).value).toBe('My own draft.')
+  await screen.findByRole('heading', { name: 'From Student Evidence to a PLC Rehearsal' })
+  expect(screen.getByRole('group', { name: 'Example Playback' })).toBe(player)
 })

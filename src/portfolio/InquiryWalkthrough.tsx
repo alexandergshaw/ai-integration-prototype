@@ -1,73 +1,62 @@
-import { useState } from 'react'
-import { proceduralResponse } from '../../shared/evidence'
+import { useId, useState } from 'react'
 import { DiagramDemo } from '../components/DiagramDemo'
-import { diagramDemoTarget } from '../components/diagram-demo-helpers'
-import { AreaModel } from './AreaModel'
+import { arrowId, coachingActivities, type CoachingActivity } from '../features/ai-decision/coaching-regions'
+import { CoachingPlayback } from './CoachingPlayback'
+import { coachingStory, exchangeMoment } from './coaching-story'
+import { useCoachingPlayback } from './useCoachingPlayback'
 
-const stages = [
-  { id: 'evidence', title: 'Student Evidence', description: 'Look at what the response shows.' },
-  { id: 'judgment', title: 'Educator Judgment', description: 'Compare interpretations and choose a draft.' },
-  { id: 'rehearsal', title: 'PLC Rehearsal', description: 'Practice how to elicit an explanation.' },
-] as const
-
-type Region = typeof stages[number]['id']
-
-const original = 'The student got the right product and described a procedure. I would ask how the area model represents hundredths.'
-const builtIn = 'This response could reflect a decimal-placement procedure. A labeled area model and an oral explanation could help us check the student’s place-value reasoning.'
+const exchanges = [
+  { region: 'request-feedback', from: 'Educator', to: 'Coaching Tool' },
+  { region: 'approved-context', from: 'Coaching Tool', to: 'AI Integration' },
+  { region: 'return-suggestion', from: 'AI Integration', to: 'Coaching Tool' },
+  { region: 'review', from: 'Coaching Tool', to: 'Educator' },
+] satisfies { region: CoachingActivity; from: string; to: string }[]
 
 export function InquiryWalkthrough() {
-  const [draft, setDraft] = useState(original)
-  const [priorDraft, setPriorDraft] = useState<string | null>(null)
-  const [status, setStatus] = useState<'draft' | 'kept' | 'confirmed'>('draft')
-
-  function updateDraft(value: string) {
-    setDraft(value)
-    setStatus('draft')
-  }
-
-  return <DiagramDemo<Region> diagramTitle="Inquiry Workflow" viewTitle="Walkthrough"
-    renderDiagram={hotspot => <ol className="portfolio-steps">
-      {stages.map(({ id, title, description }) => <li key={id}>
-        <button {...hotspot(id)}><strong>{title}</strong><span>{description}</span></button>
-      </li>)}
-    </ol>}
-    renderView={active => <div className="portfolio-states">
-      <section {...diagramDemoTarget('evidence', active)} className="portfolio-state">
-        <h3>Student Evidence</h3>
-        <div className="portfolio-state-evidence">
-          <AreaModel />
-          <div><blockquote>“{proceduralResponse.text}”</blockquote><p>Fictional Grade 5 response. A correct product leaves the reasoning about hundredths open.</p></div>
-        </div>
-      </section>
-      <section {...diagramDemoTarget('judgment', active)} className="portfolio-state">
-        <h3>Educator Judgment</h3>
-        <p><strong>Built-In Example.</strong> {builtIn}</p>
-        <p>Guided planning prompt: Which evidence supports your interpretation? Which evidence complicates it?</p>
-        <div className="portfolio-actions">
-          <button type="button" className="portfolio-button portfolio-button--secondary" onClick={() => {
-            setPriorDraft(current => current ?? draft)
-            updateDraft(builtIn)
-          }}>Use as Draft</button>
-          <button type="button" className="portfolio-button portfolio-button--secondary" onClick={() => {
-            if (priorDraft !== null) setDraft(priorDraft)
-            setPriorDraft(null)
-            setStatus('kept')
-          }}>Keep My Interpretation</button>
-        </div>
-        <label htmlFor="portfolio-interpretation">Your Interpretation Draft</label>
-        <textarea id="portfolio-interpretation" rows={3} value={draft} onChange={event => updateDraft(event.target.value)} />
-        <div className="portfolio-actions">
-          <button type="button" className="portfolio-button portfolio-button--primary" disabled={!draft.trim() || status === 'confirmed'} onClick={() => setStatus('confirmed')}>Confirm Interpretation</button>
-          <span className="portfolio-confirmation" role="status">{status === 'confirmed' ? 'Interpretation confirmed in this walkthrough.' : status === 'kept' ? 'Your interpretation was kept.' : ''}</span>
-        </div>
-      </section>
-      <section {...diagramDemoTarget('rehearsal', active)} className="portfolio-state">
-        <h3>PLC Rehearsal</h3>
-        <ol className="portfolio-agenda">
-          <li><strong>3 min</strong> Label the whole grid and its overlap.</li>
-          <li><strong>7 min</strong> Rehearse asking why a cell represents one hundredth.</li>
-          <li><strong>5 min</strong> Compare explanations and agree what student work to examine next.</li>
+  const id = 'coaching-' + useId()
+  const [pointer, setPointer] = useState<CoachingActivity | null>(null)
+  const [focus, setFocus] = useState<CoachingActivity | null>(null)
+  const [inspected, setInspected] = useState<CoachingActivity | null>(null)
+  const clock = useCoachingPlayback(inspected !== null)
+  return <div className="portfolio-live-walkthrough" onKeyDownCapture={event => {
+    if (event.key === 'Escape') { setPointer(null); setFocus(null) }
+  }} onFocusCapture={event => {
+    if (event.target.matches(':focus-visible') && !event.currentTarget.contains(event.relatedTarget as Node | null))
+      clock.send({ type: 'pause' })
+  }}>
+    <DiagramDemo<CoachingActivity> diagramTitle="How Feedback Works"
+      viewTitle="Coaching Walkthrough" headingLevel="h3" interaction="preview" relatedRegion={pointer ?? focus}
+      playbackRegion={clock.running ? coachingStory[clock.position.index].exchange : null} onPreviewChange={setInspected}
+      instructions="This watch-only example follows a coach using fictional student work. Hover or focus an arrow to see the matching action, or follow it to pause there."
+      renderDiagram={(_hotspot, _pinned, linkHotspot) => <div className="portfolio-architecture">
+        <ol className="portfolio-exchanges" aria-label="Feedback Request and Response">
+          {exchanges.map(({ region, from, to }) => {
+            const link = linkHotspot(region)
+            return <li key={region}>
+              <div className="portfolio-participant" data-actor={from}>{from}</div>
+              <a className="portfolio-flow" id={arrowId(id, region)} href={'#' + id + '-moment'}
+                aria-describedby={id + region} {...link} onClick={event => {
+                  link.onClick?.(event)
+                  if (!event.defaultPrevented) clock.send({ type: 'show', index: exchangeMoment(region) })
+                }}>
+                <span className="portfolio-flow-line" aria-hidden="true" />
+                <span>{coachingActivities[region]}</span>
+              </a>
+              <span hidden id={id + region}>{from} to {to}. Go to this moment in the example.</span>
+            </li>
+          })}
+          <li>
+            <div className="portfolio-participant" data-actor="Educator">Educator</div>
+            <p className="portfolio-review-note"><strong>You Decide What to Keep</strong>
+              Accept or reject the suggestion. Accepting copies it into your draft, which you can edit before you confirm.</p>
+          </li>
         </ol>
-      </section>
-    </div>} />
+        <details>
+          <summary>How the Tool Handles Data</summary>
+          <p>When you choose <strong>Challenge My Interpretation</strong>, the coaching service checks your access and looks up the approved sources. It sends AI Integration your draft, the learning goal, the class summary, and three fictional student responses.</p>
+          <p>The tool checks the response format and verifies that the cited sources belong to this request. You decide whether the suggestion fits the student work.</p>
+        </details>
+      </div>}
+      renderView={active => <CoachingPlayback id={id} clock={clock} inspected={active} onPointer={setPointer} onFocus={setFocus} />} />
+  </div>
 }

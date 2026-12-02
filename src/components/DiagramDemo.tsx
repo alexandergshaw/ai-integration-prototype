@@ -1,20 +1,32 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { frameMessage, httpOrigin, readyMessage } from './diagram-demo-helpers'
+import type { HTMLAttributes, ReactNode } from 'react'
+import { frameMessage, framePreviewMessage, httpOrigin, readyMessage, sessionLockedMessage } from './diagram-demo-helpers'
+import type { PreviewInput } from './diagram-demo-helpers'
 import './diagram-demo.css'
 
-type HotspotProps = Pick<ButtonHTMLAttributes<HTMLButtonElement>,
-  'type' | 'aria-controls' | 'aria-pressed' | 'onPointerEnter' | 'onPointerLeave' | 'onPointerCancel' | 'onFocus' | 'onBlur' | 'onClick'>
-  & { 'data-diagram-demo-hotspot': string; 'data-diagram-demo-active': string | undefined }
+type PreviewProps = Pick<HTMLAttributes<HTMLElement>,
+  'aria-controls' | 'onPointerEnter' | 'onPointerLeave' | 'onPointerDown' | 'onPointerUp' |
+  'onPointerCancel' | 'onFocus' | 'onBlur' | 'onClick'>
+  & { 'data-diagram-demo-hotspot': string; 'data-diagram-demo-active': string | undefined; 'data-activity-related': string | undefined }
+type HotspotProps = PreviewProps & { type: 'button'; 'aria-pressed'?: boolean }
 
 type DiagramDemoProps<Region extends string> = {
   diagramTitle: string
   viewTitle: string
-  renderDiagram: (hotspot: (region: Region) => HotspotProps) => ReactNode
-  renderView: (activeRegion: Region | null) => ReactNode
+  instructions?: string
+  headingLevel?: 'h2' | 'h3'
+  interaction?: 'select' | 'preview'
+  playbackRegion?: Region | null
+  onPreviewChange?: (region: Region | null) => void
+  relatedRegion?: Region | null
+  renderDiagram: (hotspot: (region: Region, targetIds?: string) => HotspotProps, pinnedRegion: Region | null,
+    linkHotspot: (region: Region) => PreviewProps) => ReactNode
+  renderView: (activeRegion: Region | null, reveal: boolean) => ReactNode
 }
 
-export function DiagramDemo<Region extends string>({ diagramTitle, viewTitle, renderDiagram, renderView }: DiagramDemoProps<Region>) {
+export function DiagramDemo<Region extends string>({
+  diagramTitle, viewTitle, instructions, headingLevel: Heading = 'h2', interaction = 'select', relatedRegion, playbackRegion, onPreviewChange, renderDiagram, renderView,
+}: DiagramDemoProps<Region>) {
   const diagramHeadingId = useId()
   const instructionsId = useId()
   const viewHeadingId = useId()
@@ -22,25 +34,57 @@ export function DiagramDemo<Region extends string>({ diagramTitle, viewTitle, re
   const [hovered, setHovered] = useState<Region | null>(null)
   const [focused, setFocused] = useState<Region | null>(null)
   const [pinned, setPinned] = useState<Region | null>(null)
-  const active = hovered ?? focused ?? pinned
+  const touchStart = useRef<number | null>(null)
+  const previewOnly = interaction === 'preview'
+  const fromActivity = hovered === null && relatedRegion != null
+  const active = hovered ?? relatedRegion ?? focused ?? (previewOnly ? null : pinned)
 
-  function hotspot(region: Region): HotspotProps {
+  useEffect(() => { onPreviewChange?.(active) }, [active, onPreviewChange])
+
+  function preview(region: Region, targetIds = viewId): PreviewProps {
     const clearHover = () => setHovered(current => current === region ? null : current)
     return {
-      type: 'button',
-      'aria-controls': viewId,
-      'aria-pressed': pinned === region,
+      'aria-controls': targetIds,
       'data-diagram-demo-hotspot': region,
-      'data-diagram-demo-active': active === region ? '' : undefined,
+      'data-diagram-demo-active': (active ?? playbackRegion) === region ? '' : undefined,
+      'data-activity-related': fromActivity && active === region ? '' : undefined,
       onPointerEnter: event => { if (event.pointerType !== 'touch') setHovered(region) },
       onPointerLeave: clearHover,
+      onPointerDown: previewOnly ? event => {
+        setFocused(null)
+        touchStart.current = event.pointerType === 'touch' ? performance.now() : null
+        if (event.pointerType === 'touch') setHovered(region)
+      } : undefined,
+      onPointerUp: previewOnly ? event => { if (event.pointerType === 'touch') clearHover() } : undefined,
       onPointerCancel: clearHover,
       onFocus: event => {
-        if (event.currentTarget.matches(':focus-visible')) setHovered(null)
+        const keyboardFocus = event.currentTarget.matches(':focus-visible')
+        if (previewOnly && !keyboardFocus) return
+        if (keyboardFocus) setHovered(null)
         setFocused(region)
       },
       onBlur: () => setFocused(current => current === region ? null : current),
-      onClick: () => {
+    }
+  }
+  function linkHotspot(region: Region): PreviewProps {
+    return {
+      ...preview(region),
+      onClick: event => {
+        if (event.detail > 0 && touchStart.current !== null && performance.now() - touchStart.current >= 450) event.preventDefault()
+        touchStart.current = null
+        setHovered(null)
+        setFocused(null)
+      },
+    }
+  }
+  function hotspot(region: Region, targetIds = viewId): HotspotProps {
+    return {
+      ...preview(region, targetIds), type: 'button', 'aria-pressed': previewOnly ? undefined : pinned === region,
+      onClick: event => {
+        if (previewOnly) {
+          if (event.detail > 0) setFocused(null)
+          return
+        }
         setFocused(null)
         setPinned(current => current === region ? null : region)
       },
@@ -55,37 +99,49 @@ export function DiagramDemo<Region extends string>({ diagramTitle, viewTitle, re
   }}>
     <div className="diagram-demo__grid">
       <section className="diagram-demo__panel" aria-labelledby={diagramHeadingId} aria-describedby={instructionsId}>
-        <h2 id={diagramHeadingId}>{diagramTitle}</h2>
-        <p className="diagram-demo__instructions" id={instructionsId}>Hover or focus a step to see where it appears. Select it to keep the highlight.</p>
-        {renderDiagram(hotspot)}
+        <Heading id={diagramHeadingId}>{diagramTitle}</Heading>
+        <p className="diagram-demo__instructions" id={instructionsId}>{instructions ?? (previewOnly
+          ? 'Hover, tab to, or touch and hold a node or arrow to preview its matching app region.'
+          : 'Hover or focus a step to see where it appears. Select it to keep the highlight.')}</p>
+        {renderDiagram(hotspot, pinned, linkHotspot)}
       </section>
       <section className="diagram-demo__panel" id={viewId} aria-labelledby={viewHeadingId}>
-        <h2 id={viewHeadingId}>{viewTitle}</h2>
-        {renderView(active)}
+        <Heading id={viewHeadingId}>{viewTitle}</Heading>
+        {renderView(active, !fromActivity)}
       </section>
     </div>
   </div>
 }
 
-function postHighlight(frame: HTMLIFrameElement | null, activeRegion: string | null) {
+function postHighlight(frame: HTMLIFrameElement | null, activeRegion: string | null, reveal: boolean) {
   const origin = frame && httpOrigin(frame.src)
-  if (origin) frame?.contentWindow?.postMessage({ type: frameMessage, region: activeRegion }, origin)
+  if (origin) frame?.contentWindow?.postMessage({ type: frameMessage, region: activeRegion, ...(reveal ? {} : { reveal: false }) }, origin)
 }
 
-export function DiagramDemoFrame({ src, title, activeRegion }: { src: string; title: string; activeRegion: string | null }) {
+export function DiagramDemoFrame({ src, title, name, activeRegion, reveal = true, onSessionLocked, onActivityPreview }: {
+  src: string; title: string; name?: string; activeRegion: string | null; onSessionLocked?: () => void
+  reveal?: boolean
+  onActivityPreview?: (region: string, input: PreviewInput, active: boolean) => void
+}) {
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
-    const receiveReady = (event: MessageEvent<unknown>) => {
+    const receiveFrameMessage = (event: MessageEvent<unknown>) => {
       const element = frame.current
-      if (element && event.source === element.contentWindow && event.origin === httpOrigin(element.src) && event.data === readyMessage) {
-        postHighlight(element, activeRegion)
+      if (!element || event.source !== element.contentWindow || event.origin !== httpOrigin(element.src)) return
+      if (event.data === readyMessage) postHighlight(element, activeRegion, reveal)
+      if (event.data === sessionLockedMessage && event.origin === window.location.origin) onSessionLocked?.()
+      const data = event.data
+      if (data && typeof data === 'object' && 'type' in data && data.type === framePreviewMessage
+        && 'region' in data && typeof data.region === 'string' && 'active' in data && typeof data.active === 'boolean'
+        && 'input' in data && (data.input === 'pointer' || data.input === 'focus')) {
+        onActivityPreview?.(data.region, data.input, data.active)
       }
     }
-    window.addEventListener('message', receiveReady)
-    postHighlight(frame.current, activeRegion)
-    return () => window.removeEventListener('message', receiveReady)
-  }, [src, activeRegion])
-  return <iframe ref={frame} className="diagram-demo__frame" src={src} title={title}
-    onLoad={() => postHighlight(frame.current, activeRegion)} />
+    window.addEventListener('message', receiveFrameMessage)
+    postHighlight(frame.current, activeRegion, reveal)
+    return () => window.removeEventListener('message', receiveFrameMessage)
+  }, [src, activeRegion, reveal, onSessionLocked, onActivityPreview])
+  return <iframe ref={frame} className="diagram-demo__frame" src={src} title={title} name={name}
+    onLoad={() => postHighlight(frame.current, activeRegion, reveal)} />
 }
 

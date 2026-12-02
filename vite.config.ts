@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { examplePath, publishedExamples } from './src/portfolio/catalog.ts'
+import { examplePath, inquiryDemoPath, inquiryEmbedPath, publishedExamples } from './src/portfolio/catalog.ts'
 
 const serverEnvironment = [
   'GEMINI_API_KEY', 'Gemini_LLM_API_Key', 'GEMINI_MODEL', 'DEMO_ACCESS_CODE', 'SESSION_SECRET',
@@ -50,7 +50,8 @@ function portfolioPages(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')
-        if (route(url.pathname)) req.url = `/index.html${url.search}`
+        if (url.pathname === inquiryEmbedPath) req.url = `${inquiryDemoPath}index.html${url.search}`
+        else if (route(url.pathname)) req.url = `/index.html${url.search}`
         next()
       })
     },
@@ -59,6 +60,9 @@ function portfolioPages(): Plugin {
       handler(_options, bundle) {
         const shell = bundle['index.html']
         if (shell?.type !== 'asset' || typeof shell.source !== 'string') this.error('Portfolio HTML entry was not generated.')
+        const workspace = bundle[`${inquiryDemoPath.slice(1)}index.html`]
+        if (workspace?.type !== 'asset') this.error('Coaching workspace HTML entry was not generated.')
+        this.emitFile({ type: 'asset', fileName: inquiryEmbedPath.slice(1), source: workspace.source })
         for (const page of pages) {
           const source = shell.source.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)}</title>`)
             .replace(/(<meta name="description" content=")[^"]*(")/, (_, open, close) => `${open}${escapeHtml(page.description)}${close}`)

@@ -1,5 +1,11 @@
 export const learningGoal = 'Explain 0.3 × 0.4 = 0.12 as three tenths of four tenths: 12 overlapping hundredths on a 10 × 10 area model.'
 
+export const conceptualResponse = {
+  id: 'work-A', date: '2026-10-28', scope: 'One illustrative response · October cool-down',
+  visibility: 'demo', title: 'A · Conceptual Explanation',
+  text: 'Three tenths of four tenths makes twelve hundredths, or 0.12.',
+} as const
+
 export const proceduralResponse = {
   id: 'work-C', date: '2026-10-28', scope: 'One illustrative response · October cool-down',
   visibility: 'demo', title: 'C · Procedural Explanation',
@@ -13,11 +19,7 @@ export const evidence = [
     title: 'October 28 Cool-Down',
     text: '68/96 correct products (71%); 29/96 adequate conceptual explanations (30%). Separate hypothetical scoring-rubric metrics; overlap between groups is unknown.',
   },
-  {
-    id: 'work-A', date: '2026-10-28', scope: 'One illustrative response · October cool-down',
-    visibility: 'demo', title: 'A · Conceptual Explanation',
-    text: 'Three tenths of four tenths makes twelve hundredths, or 0.12.',
-  },
+  conceptualResponse,
   {
     id: 'work-B', date: '2026-10-28', scope: 'One illustrative response · October cool-down',
     visibility: 'demo', title: 'B · Place-Value Error',

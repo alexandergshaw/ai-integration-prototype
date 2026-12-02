@@ -13,7 +13,7 @@ function SignIn({ onAuthenticated }: { onAuthenticated: () => void }) {
     <section className="session-card" aria-labelledby="sign-in-title">
       <p className="session-brand">Instructional Practice Portfolio</p>
       <h1 id="sign-in-title">Sign In</h1>
-      <p>Enter your demo access code to open the portfolio and Inquiry workspace.</p>
+      <p>Enter your demo access code to open the portfolio and live coaching workspace.</p>
       <form onSubmit={async event => {
         event.preventDefault()
         setBusy(true)

@@ -53,10 +53,12 @@ describe('Workspace interaction and provider-idle boundaries', () => {
 
   it('frames the workspace as a prototype with optional AI and guided support', () => {
     render(<Workspace onLock={() => {}} />)
-    expect(screen.getByRole('heading', { name: 'AI Coaching Workspace' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'AI Integrated Coaching Tool' })).toBeTruthy()
     expect(screen.getByText('Prototype')).toBeTruthy()
     expect(screen.getByText('Fictional Grade 5 Data')).toBeTruthy()
-    expect(screen.getByText('Optional Assistance')).toBeTruthy()
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Use Guided Planning' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Challenge My Interpretation' })).toBeTruthy()
     expect(screen.getByText('No Suggestion to Review')).toBeTruthy()
   })
 
@@ -73,6 +75,23 @@ describe('Workspace interaction and provider-idle boundaries', () => {
     expect(payload.educatorInterpretation).toBe('Perhaps explanation language is a barrier.')
     expect(payload.sourceIds).toHaveLength(4)
     expect(Object.keys(payload).sort()).toEqual(['action', 'educatorInterpretation', 'requestId', 'sourceIds'])
+  })
+
+  it('maps data-flow highlights to the real request, context, and answer without sending any request', () => {
+    const onLock = vi.fn()
+    const { container, rerender } = render(<Workspace embedded onLock={onLock} architectureRegion="request-feedback" />)
+    expect(screen.getByRole('button', { name: 'Challenge My Interpretation' }).hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(screen.queryByRole('link', { name: 'Back to the Case Study' })).toBeNull()
+    rerender(<Workspace embedded onLock={onLock} architectureRegion="approved-context" />)
+    expect(container.querySelector('.evidence-rail')?.hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(screen.getByRole('textbox', { name: 'Your Interpretation' }).hasAttribute('data-coaching-highlight')).toBe(true)
+    rerender(<Workspace embedded onLock={onLock} architectureRegion="return-suggestion" />)
+    expect(container.querySelector('.suggestion-panel')?.hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Challenge My Interpretation' }).hasAttribute('data-coaching-highlight')).toBe(false)
+    rerender(<Workspace embedded onLock={onLock} architectureRegion="review" />)
+    expect(screen.getByLabelText('Your Interpretation').hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(container.querySelector('.confirm-button')?.hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('explicitly calls out the live model call that produced an AI suggestion', async () => {
