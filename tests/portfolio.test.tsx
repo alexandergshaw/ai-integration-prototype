@@ -66,18 +66,22 @@ describe('Instructional Practice Portfolio', () => {
     render(<Portfolio pathname="/work/inquiry/" onSignOut={onSignOut} />)
     const iframe = screen.getByTitle<HTMLIFrameElement>('Live AI Integrated Coaching Tool')
     expect(iframe.getAttribute('src')).toBe(inquiryEmbedPath)
-    expect(screen.getByRole('heading', { name: 'How the Coaching Tool Helps You Review Student Work', level: 3 })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'How Feedback Works', level: 3 })).toBeTruthy()
     const jump = screen.getByRole('link', { name: 'Go to Feedback' })
     expect(jump.getAttribute('target')).toBe(iframe.name)
     expect(jump.getAttribute('href')).toBe(inquiryEmbedPath + '#suggestion-title')
+    const path = screen.getByRole('list', { name: 'Feedback Request and Response' })
+    expect(Array.from(path.querySelectorAll('[data-actor]'), node => node.textContent)).toEqual([
+      'Educator', 'Coaching Tool', 'AI Integration', 'Coaching Tool', 'Educator',
+    ])
     const source = iframe.contentWindow!
     const postMessage = vi.spyOn(source, 'postMessage')
     try {
       for (const [name, region] of [
-        ['You Ask for Another Perspective', 'request-feedback'],
-        ['The Tool Sends Your Draft and the Evidence', 'approved-context'],
-        ['AI Returns a Suggestion', 'return-suggestion'],
-        ['You Decide What to Keep', 'review'],
+        ['Asks for Feedback', 'request-feedback'],
+        ['Sends the Draft and Evidence', 'approved-context'],
+        ['Returns a Suggestion', 'return-suggestion'],
+        ['Shows Feedback for Review', 'review'],
       ]) {
         const arrow = screen.getByRole('button', { name: new RegExp(`^${name}$`) })
         await user.hover(arrow)

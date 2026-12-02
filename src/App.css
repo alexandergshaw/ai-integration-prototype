@@ -255,6 +255,7 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
 .workspace--embedded .editor-content { padding-block-start: 16px; }
 .workspace--embedded .request-area { border-radius: var(--radius-control); padding: 12px 10px 8px; }
 .workspace--embedded .suggestion-panel { border-radius: var(--radius-control); }
+.workspace--embedded #suggestion-title { scroll-margin-block-start: 12px; }
 .workspace--embedded .suggestion-panel .ai-panel-heading { padding-block-start: 0; }
 .workspace--embedded :is(.evidence-rail, textarea, .confirmed-inquiry, .request-area, .suggestion-panel, .decision-buttons) {
   outline: 3px solid transparent;

@@ -225,60 +225,63 @@
 .portfolio-sources li + li { margin-top: 6px; }
 
 .portfolio-architecture { display: grid; }
-.portfolio-participants {
+.portfolio-exchanges {
+  --rail-width: 24px;
+  --label-gap: 12px;
+  list-style: none;
+  margin: 2px 0 8px;
+  padding: 0;
+}
+.portfolio-participant, .portfolio-flow {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: 2px;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--label-gap);
+}
+.portfolio-participant {
+  min-height: 26px;
   color: var(--le-deep-blue);
-  text-align: center;
+  font-size: var(--text-body);
   font-weight: 700;
-  font-size: var(--text-small);
 }
-.portfolio-participants span { padding: 8px 2px; border-block-end: 2px solid var(--le-deep-blue); }
-.portfolio-exchanges { isolation: isolate; position: relative; list-style: none; padding: 6px 0; margin: 0; }
-.portfolio-exchanges::before, .portfolio-exchanges::after {
+.portfolio-participant::before {
   content: '';
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  pointer-events: none;
-  border-inline-start: 1px dashed var(--control-border);
+  justify-self: center;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--le-deep-blue);
+  border-radius: 3px;
+  background: var(--le-white);
 }
-.portfolio-exchanges::before { inset-inline: 16.6667%; border-inline-end: 1px dashed var(--control-border); }
-.portfolio-exchanges::after { inset-inline-start: 50%; }
+.portfolio-participant[data-actor='Educator']::before { border-radius: 50%; background: var(--le-deep-blue); }
+.portfolio-participant[data-actor='AI Integration']::before { background: var(--le-teal); transform: rotate(45deg); }
 .portfolio-flow {
-  display: grid;
-  gap: 9px;
+  min-height: 44px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 0;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--le-deep-blue);
+  color: var(--le-slate);
   text-align: start;
   font-size: var(--text-body);
-  line-height: 1.35;
+  line-height: 1.4;
 }
-.portfolio-flow-label {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  justify-self: start;
-  padding-inline-end: 4px;
-  background: var(--le-warm);
-  font-weight: 600;
+.portfolio-flow-line { position: relative; justify-self: center; align-self: stretch; width: 2px; margin-block: 0 4px; background: currentColor; }
+.portfolio-flow-line::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: 50%;
+  bottom: 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-50%) rotate(45deg);
 }
-.portfolio-flow-order { font-size: var(--text-small); color: var(--le-slate); font-variant-numeric: tabular-nums; }
-.portfolio-flow-line { position: relative; height: 2px; width: 33.3333%; margin-inline-start: 16.6667%; background: currentColor; }
-.portfolio-flow:is([data-from='AI Integration'], [data-to='AI Integration']) .portfolio-flow-line { margin-inline-start: 50%; }
-.portfolio-flow-line::before, .portfolio-flow-line::after { content: ''; position: absolute; top: 50%; }
-.portfolio-flow-line::before { width: 6px; height: 6px; left: 0; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%); }
-.portfolio-flow-line::after { width: 8px; height: 8px; right: 0; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
-.portfolio-flow:is([data-from='AI Integration'], [data-to='Educator']) .portfolio-flow-line { transform: scaleX(-1); }
-.portfolio-flow[data-diagram-demo-active] { box-shadow: none; text-decoration: underline; text-underline-offset: .22em; }
-.portfolio-flow[data-diagram-demo-active] .portfolio-flow-line { box-shadow: 0 2px 0 var(--le-teal); }
-.portfolio-review-note { margin: 12px 0 0; font-size: var(--text-body); color: var(--le-ink); }
+.portfolio-flow[data-diagram-demo-active] { color: var(--le-deep-blue); box-shadow: none; text-decoration: underline; text-underline-offset: .2em; }
+.portfolio-flow[data-diagram-demo-active] .portfolio-flow-line { box-shadow: 2px 0 0 var(--le-teal); }
+.portfolio-review-note { margin: 4px 0 0 calc(var(--rail-width) + var(--label-gap)); color: var(--le-ink); font-size: var(--text-small); }
+.portfolio-review-note strong { display: block; margin-bottom: 2px; color: var(--le-deep-blue); }
 .portfolio-architecture .portfolio-text-action { justify-self: start; margin-block: 8px; }
 .portfolio-architecture details { border-block-start: 1px solid var(--line); padding-block-start: 8px; }
 .portfolio-architecture summary { color: var(--le-deep-blue); font-weight: 600; cursor: pointer; padding-block: 8px; }
