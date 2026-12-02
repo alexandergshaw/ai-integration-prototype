@@ -11,14 +11,26 @@ const actionNames: Record<CoachAction, string> = {
   challenge: 'Interpretation feedback', refine_inquiry: 'Question refinement', suggest_activity: 'Rehearsal suggestion',
 }
 
+function Brand({ linked = false }: { linked?: boolean }) {
+  const name = <>Leading Educators <span>Inquiry / <span>Prototype</span></span></>
+  return linked ? <a className="brand" href="#workspace">{name}</a> : <p className="brand">{name}</p>
+}
+
 function Spinner() {
   return <span className="spinner" aria-hidden="true" />
 }
 
 function InfoTip({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const [offset, setOffset] = useState(0)
   const id = useId()
   const wrap = useRef<HTMLSpanElement>(null)
+  const show = () => {
+    const left = wrap.current?.getBoundingClientRect().left ?? 0
+    const width = Math.min(260, window.innerWidth - 24)
+    setOffset(Math.min(0, window.innerWidth - 12 - width - left))
+    setOpen(true)
+  }
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
@@ -29,11 +41,11 @@ function InfoTip({ label, children }: { label: string; children: ReactNode }) {
     document.addEventListener('pointerdown', onPointer)
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer) }
   }, [open])
-  return <span className="info-tip" ref={wrap} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+  return <span className="info-tip" ref={wrap} onMouseEnter={show} onMouseLeave={() => setOpen(false)}>
     <button type="button" className="info-tip-trigger" aria-label={label} aria-expanded={open}
-      aria-describedby={open ? id : undefined} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
-      onClick={() => setOpen(true)}>i</button>
-    {open && <span role="tooltip" id={id} className="info-tip-bubble">{children}</span>}
+      aria-describedby={open ? id : undefined} onFocus={show} onBlur={() => setOpen(false)}
+      onClick={show}>i</button>
+    {open && <span role="tooltip" id={id} className="info-tip-bubble" style={{ left: offset }}>{children}</span>}
   </span>
 }
 
@@ -130,7 +142,8 @@ function Sources({ ids, onNavigate }: { ids: string[]; onNavigate?: (id: string)
 }
 
 function EvidenceRail() {
-  return <details id="evidence-disclosure" className="evidence-rail" open>
+  const [initiallyOpen] = useState(() => !window.matchMedia?.('(max-width: 1099px)').matches)
+  return <details id="evidence-disclosure" className="evidence-rail" open={initiallyOpen}>
     <summary>Evidence & lesson context <span>Read only</span></summary>
     <div className="rail-content">
       <div className="eyebrow">GRADE 5 · DECIMAL MULTIPLICATION</div>
@@ -203,7 +216,7 @@ function Gate({ onAuthenticated }: { onAuthenticated: () => void }) {
   const [busy, setBusy] = useState(false)
   return <main className="gate">
     <section className="gate-card" aria-labelledby="gate-title">
-      <p className="eyebrow">Inquiry / Prototype</p>
+      <Brand />
       <h1 id="gate-title">AI Coaching Workspace</h1>
       <p>Review evidence, draft an inquiry, and plan a rehearsal. AI suggestions are optional.</p>
       <form onSubmit={async (event) => {
@@ -356,7 +369,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
 
   return <>
     <header className="topbar">
-      <a className="brand" href="#workspace">Inquiry <span>Prototype</span></a>
+      <Brand linked />
       <div className="header-actions"><span className="fictional-label">Fictional Grade 5 data</span>
         <button className="text-button" onClick={() => {
           if (window.confirm('Clear your drafts and decisions for a fresh demonstration?')) {
@@ -532,7 +545,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
               </InfoTip></div>
             {!state.decisions.length ? <p>No decisions recorded yet. Suggestions you accept or reject will appear here.</p> :
               [...state.decisions].reverse().map((decision) => <details key={decision.id} className="decision-record">
-                <summary><span>{actionNames[decision.suggestion.action]}</span><b>{decision.choice}</b>
+                <summary><span>{actionNames[decision.suggestion.action]}</span><b data-decision={decision.choice}>{decision.choice}</b>
                   <span className="status-label">{decision.origin === 'demo' ? 'Built-in example' : 'AI suggestion'}</span>
                 </summary>
                 {decision.origin === 'demo' && <p>Prepared scenario: {demoScenario[decision.suggestion.action]}</p>}

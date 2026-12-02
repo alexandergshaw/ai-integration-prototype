@@ -72,6 +72,8 @@ In **Vercel → Project → Logs**, select the deployment you are actually using
 
 ## Architecture & verification
 
+The shared `Brand` component in `src/App.tsx` supplies the Leading Educators text in the access screen and workspace header. Add an approved logo to `src/assets/` and use it in that component, preserving its colors, intrinsic proportions, and accessible name. The theme and self-hosted Poppins font declarations live in `src/index.css`.
+
 Vite + React + TypeScript; typed state reducer in `src/features/ai-decision/state.ts`; shared Zod contracts; same-origin Vercel Node functions; official `@google/genai` SDK `models.generateContent` with JSON Schema structured output and server-side Zod validation. The Vite development server mounts the same API handlers locally; only the Vercel serverless deployment is public.
 
 The cloud agent and GitHub Actions run:

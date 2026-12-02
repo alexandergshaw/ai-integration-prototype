@@ -1,24 +1,69 @@
+@font-face {
+  font-family: Poppins;
+  src: url('./assets/poppins/Poppins-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('./assets/poppins/Poppins-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('./assets/poppins/Poppins-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #183348;
-  background: #fff;
+  --le-deep-blue: #004b75;
+  --le-cobalt: #2d68c4;
+  --le-teal: #40c1ac;
+  --le-ink: #203941;
+  --le-slate: #45616a;
+  --le-white: #ffffff;
+  --le-warm: #f3f3ed;
+  --line: #d5dedc;
+  --control-border: #71858a;
+  --primary-hover: #003858;
+  --success-ink: #23634e;
+  --warning-ink: #64460e;
+  --warning-surface: #fffaf0;
+  --warning-border: #94661b;
+  --error-ink: #8b3024;
+  --error-surface: #fff1ef;
+  --error-border: #a34b3c;
+  --text-title: 2.5rem;
+  --text-section: 1.5rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+
+  font: 400 var(--text-body)/1.5 Poppins, sans-serif;
+  color: var(--le-ink);
+  background: var(--le-white);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --navy: #183348;
-  --teal: #10736a;
-  --muted: #5d7180;
-  --line: #dce3e6;
-  --surface: #fff;
-  --surface-muted: #f7f9f9;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
-button, input, textarea { font-family: inherit; }
+body { margin: 0; }
+h1, h2, h3, h4 { color: var(--le-deep-blue); font-weight: 700; line-height: 1.25; }
+h1 { font-size: var(--text-title); }
+h2 { font-size: var(--text-section); }
+h3, h4 { font-size: var(--text-body); }
+small, code { font-size: var(--text-small); }
+code { font-family: inherit; }
+a { color: var(--le-cobalt); text-decoration: underline; text-underline-offset: .17em; }
+a:hover { color: var(--le-deep-blue); text-decoration-thickness: 2px; }
+button, input, textarea { font: inherit; }
 button { cursor: pointer; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-:focus-visible { outline: 3px solid #b87919; outline-offset: 4px; }
-p, h1, h2, h3, h4, textarea { overflow-wrap: anywhere; }
+button:disabled { opacity: 1; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--le-cobalt); outline-offset: 3px; }
+p, h1, h2, h3, h4, button, textarea { overflow-wrap: anywhere; }
 button, a, summary { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background-color .15s ease; }

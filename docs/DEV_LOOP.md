@@ -1,0 +1,13 @@
+# Inquiry development loop
+
+This is Inquiry’s manual adaptation of the supplied LLM-agnostic development loop. It uses the repository’s Vite, React, TypeScript, and Vitest workflow.
+
+1. **Branch and baseline.** Create a new feature branch from current `main` before editing. Run the regression commands below on the clean branch and record the base revision and results. Investigate failures before implementation so existing failures can be distinguished from regressions.
+2. **Scope.** Review the working tree, relevant repository instructions, and existing behavior. Turn the request into observable acceptance criteria. Record the affected paths, verification commands, and any checks that need a browser or live service.
+3. **Plan and check.** Identify shared seams and existing tests before writing code. Ask a fresh agent to independently check the acceptance criteria and plan for multi-step changes. Resolve findings before relying on the plan. Only parallelize work with disjoint files and independent inputs.
+4. **Implement.** Make the smallest coherent change that satisfies the criteria. Preserve existing callers, behavior, and integrations outside the requested scope. Keep an evidence record with the work so verification can continue after a handoff.
+5. **Verify and repair.** Run the regression commands and exercise the user-facing flow in a browser when presentation or interaction changes. Ask a fresh agent independent of the implementer to review the actual diff and evidence. Investigate failures, fix those introduced by the change, and rerun affected checks.
+6. **Open a PR and test its preview.** Push the feature branch and open a pull request into `main`. Wait for CI and for the Vercel preview of the PR head to become ready. Run the full feature acceptance and affected regression flows against that preview, including relevant viewport and interaction checks. Fix and repush if needed, then confirm the replacement preview corresponds to the updated head and rerun the affected checks.
+7. **Record delivery.** When CI and preview verification pass, add the PR title and link to [Pull requests](PULL_REQUESTS.md). Confirm the PR is still green after the log update. If a check is unavailable, record what remains unverified and why.
+
+Run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, and `npm.cmd run build` from the repository root. Use the existing GitHub Actions workflow as the CI reference and [the demo script](DEMO_SCRIPT.md) for the educator flow. Automated tests use mocked Gemini transport. A live Gemini check requires credentials and is a separate verification step.
