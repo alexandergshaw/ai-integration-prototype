@@ -5,9 +5,9 @@ import { diagramDemoTarget } from '../components/diagram-demo-helpers'
 import { AreaModel } from './AreaModel'
 
 const stages = [
-  { id: 'evidence', title: 'Student evidence', description: 'Look at what the response shows.' },
-  { id: 'judgment', title: 'Educator judgment', description: 'Compare interpretations and choose a draft.' },
-  { id: 'rehearsal', title: 'PLC rehearsal', description: 'Practice how to elicit an explanation.' },
+  { id: 'evidence', title: 'Student Evidence', description: 'Look at what the response shows.' },
+  { id: 'judgment', title: 'Educator Judgment', description: 'Compare interpretations and choose a draft.' },
+  { id: 'rehearsal', title: 'PLC Rehearsal', description: 'Practice how to elicit an explanation.' },
 ] as const
 
 type Region = typeof stages[number]['id']
@@ -25,7 +25,7 @@ export function InquiryWalkthrough() {
     setStatus('draft')
   }
 
-  return <DiagramDemo<Region> diagramTitle="Inquiry workflow" viewTitle="Illustrated workspace states"
+  return <DiagramDemo<Region> diagramTitle="Inquiry Workflow" viewTitle="Illustrated Workspace States"
     renderDiagram={hotspot => <ol className="portfolio-steps">
       {stages.map(({ id, title, description }) => <li key={id}>
         <button {...hotspot(id)}><strong>{title}</strong><span>{description}</span></button>
@@ -33,36 +33,36 @@ export function InquiryWalkthrough() {
     </ol>}
     renderView={active => <div className="portfolio-states">
       <section {...diagramDemoTarget('evidence', active)} className="portfolio-state">
-        <h3>Student evidence</h3>
+        <h3>Student Evidence</h3>
         <div className="portfolio-state-evidence">
           <AreaModel />
           <div><blockquote>“{evidence[3].text}”</blockquote><p>Fictional Grade 5 response. A correct product leaves the reasoning about hundredths open.</p></div>
         </div>
       </section>
       <section {...diagramDemoTarget('judgment', active)} className="portfolio-state">
-        <h3>Educator judgment</h3>
-        <p><strong>Built-in example.</strong> {builtIn}</p>
+        <h3>Educator Judgment</h3>
+        <p><strong>Built-In Example.</strong> {builtIn}</p>
         <p>Guided planning prompt: Which evidence supports your interpretation? Which evidence complicates it?</p>
         <div className="portfolio-actions">
           <button type="button" className="portfolio-button portfolio-button--secondary" onClick={() => {
             setPriorDraft(current => current ?? draft)
             updateDraft(builtIn)
-          }}>Use as draft</button>
+          }}>Use as Draft</button>
           <button type="button" className="portfolio-button portfolio-button--secondary" onClick={() => {
             if (priorDraft !== null) setDraft(priorDraft)
             setPriorDraft(null)
             setStatus('kept')
-          }}>Keep my interpretation</button>
+          }}>Keep My Interpretation</button>
         </div>
-        <label htmlFor="portfolio-interpretation">Your interpretation draft</label>
+        <label htmlFor="portfolio-interpretation">Your Interpretation Draft</label>
         <textarea id="portfolio-interpretation" rows={3} value={draft} onChange={event => updateDraft(event.target.value)} />
         <div className="portfolio-actions">
-          <button type="button" className="portfolio-button portfolio-button--primary" disabled={!draft.trim() || status === 'confirmed'} onClick={() => setStatus('confirmed')}>Confirm interpretation</button>
+          <button type="button" className="portfolio-button portfolio-button--primary" disabled={!draft.trim() || status === 'confirmed'} onClick={() => setStatus('confirmed')}>Confirm Interpretation</button>
           <span className="portfolio-confirmation" role="status">{status === 'confirmed' ? 'Interpretation confirmed in this walkthrough.' : status === 'kept' ? 'Your interpretation was kept.' : ''}</span>
         </div>
       </section>
       <section {...diagramDemoTarget('rehearsal', active)} className="portfolio-state">
-        <h3>PLC rehearsal</h3>
+        <h3>PLC Rehearsal</h3>
         <ol className="portfolio-agenda">
           <li><strong>3 min</strong> Label the whole grid and its overlap.</li>
           <li><strong>7 min</strong> Rehearse asking why a cell represents one hundredth.</li>

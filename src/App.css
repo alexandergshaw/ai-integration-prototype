@@ -127,7 +127,7 @@ textarea { resize: vertical; min-height: 100px; }
 .decision-trail > p { font-size: var(--text-body); line-height: 1.55; color: var(--le-slate); }
 .decision-record { border-bottom: 1px solid var(--line); padding: 12px 0; }
 .decision-record summary { font-size: var(--text-body); line-height: 1.5; cursor: pointer; }
-.decision-record summary b { display: inline-block; text-transform: capitalize; font-size: var(--text-small); font-weight: 600; color: var(--le-slate); margin-left: 8px; }
+.decision-record summary b { display: inline-block; font-size: var(--text-small); font-weight: 600; color: var(--le-slate); margin-left: 8px; }
 .decision-record summary b[data-decision="accepted"] { color: var(--success-ink); }
 .decision-record summary > .status-label { display: block; }
 .demo-provenance { margin: 8px 0 16px; }
@@ -145,22 +145,7 @@ textarea { resize: vertical; min-height: 100px; }
 .error { padding: 12px; background: var(--error-surface); border: 1px solid var(--error-border); border-radius: 6px; color: var(--error-ink); font-size: var(--text-small); overflow-wrap: anywhere; }
 .suggestion-panel .error { color: var(--error-ink); font-size: var(--text-small); }
 footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--text-small); line-height: 1.5; color: var(--le-slate); margin-top: 32px; }
-.gate { width: 100%; min-height: 100svh; margin: 0; padding: clamp(14px, 5vw, 40px); display: grid; place-items: center; background: var(--le-warm); }
-.gate-card { width: min(100%, 540px); min-width: 0; padding: clamp(18px, 4vw, 40px); background: var(--le-white); border: 1px solid var(--line); border-top: 4px solid var(--le-teal); border-radius: 12px; }
-.gate-card > .brand { margin-bottom: 16px; }
 .workspace-example-link { font-size: var(--text-small); }
-.gate-card > .workspace-example-link { display: inline-block; margin-bottom: 12px; }
-.gate-card > .brand span { color: var(--le-slate); }
-.gate-card > p:not(.brand) { color: var(--le-slate); margin: 0; }
-.gate-card form { display: grid; gap: 12px; margin: 28px 0 20px; }
-.gate-card form label { margin: 0; }
-.password-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.password-field input { min-width: 0; }
-.password-visibility { border: 1px solid var(--control-border); border-radius: 6px; padding: 8px; background: var(--le-white); color: var(--le-deep-blue); font-size: var(--text-body); font-weight: 600; }
-.password-visibility:hover { background: var(--le-warm); text-decoration: underline; }
-.gate-card form .error { margin: 0; }
-.gate-card small { display: block; font-size: var(--text-small); line-height: 1.5; color: var(--le-slate); }
-.gate[role="status"] { font-size: var(--text-body); color: var(--le-slate); }
 /* Guidance: reveal-and-highlight, tooltips, help, and progression hints */
 #interpretation, #inquiry, #activity, .suggestion-panel,
 .assessment-source, .student-work { scroll-margin-top: 80px; }

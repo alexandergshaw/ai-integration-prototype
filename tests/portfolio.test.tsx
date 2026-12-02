@@ -23,16 +23,16 @@ const illustration: PortfolioExample = {
   limits: 'Uses simulated data.',
 }
 
-describe('Instructional practice portfolio', () => {
+describe('Instructional Practice Portfolio', () => {
   it('links from the home and work index to the example and preserves direct access to the gated workspace', () => {
     const { rerender } = render(<Portfolio pathname="/" />)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Selected work for instructional practice')
-    expect(screen.getByRole('link', { name: 'Open Inquiry workspace' }).getAttribute('href')).toBe(inquiryDemoPath)
-    expect(screen.getByRole('link', { name: 'From student evidence to a PLC rehearsal' }).getAttribute('href')).toBe('/work/inquiry/')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects')
+    expect(screen.getByRole('link', { name: 'Open Inquiry Workspace' }).getAttribute('href')).toBe(inquiryDemoPath)
+    expect(screen.getByRole('link', { name: 'From Student Evidence to a PLC Rehearsal' }).getAttribute('href')).toBe('/work/inquiry/')
 
     rerender(<Portfolio pathname="/work/" />)
-    expect(screen.getByRole('link', { name: 'All work' }).getAttribute('aria-current')).toBe('page')
-    expect(screen.getByRole('link', { name: 'From student evidence to a PLC rehearsal' }).getAttribute('href')).toBe('/work/inquiry/')
+    expect(screen.getByRole('link', { name: 'All Work' }).getAttribute('aria-current')).toBe('page')
+    expect(screen.getByRole('link', { name: 'From Student Evidence to a PLC Rehearsal' }).getAttribute('href')).toBe('/work/inquiry/')
   })
 
   it('reuses the card and detail layout for an illustration with no live demo, while excluding it from public routes', () => {
@@ -45,7 +45,7 @@ describe('Instructional practice portfolio', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(illustration.title)
     expect(screen.getByRole('img', { name: 'Bars with labeled units' })).toBeTruthy()
     expect(screen.getByText('Scale begins at zero.')).toBeTruthy()
-    expect(screen.queryByRole('link', { name: 'Open the live workspace' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Open the Live Workspace' })).toBeNull()
     expect(resolvePortfolioPage('/work/unpublished-layout-fixture/').page).toBe('missing')
     expect(resolvePortfolioPage('/work/unknown-example/').page).toBe('missing')
     rerender(<Portfolio pathname="/work/" />)
@@ -56,18 +56,18 @@ describe('Instructional practice portfolio', () => {
     const fetch = vi.spyOn(globalThis, 'fetch')
     const user = userEvent.setup()
     render(<Portfolio pathname="/work/inquiry/" />)
-    const draft = screen.getByRole<HTMLInputElement>('textbox', { name: 'Your interpretation draft' })
+    const draft = screen.getByRole<HTMLInputElement>('textbox', { name: 'Your Interpretation Draft' })
     await user.clear(draft)
     await user.type(draft, 'My evidence is the labeled grid.')
     const authored = draft.value
-    const keep = screen.getByRole('button', { name: 'Keep my interpretation' })
+    const keep = screen.getByRole('button', { name: 'Keep My Interpretation' })
     await user.click(keep)
     expect(draft.value).toBe(authored)
-    await user.click(screen.getByRole('button', { name: 'Use as draft' }))
+    await user.click(screen.getByRole('button', { name: 'Use as Draft' }))
     expect(draft.value).not.toBe(authored)
     expect(screen.getByRole('status').textContent).toBe('')
     await user.type(draft, ' Ask for a drawing.')
-    await user.click(screen.getByRole('button', { name: 'Confirm interpretation' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm Interpretation' }))
     expect(screen.getByRole('status').textContent).toMatch(/confirmed/)
     await user.click(keep)
     expect(draft.value).toBe(authored)
