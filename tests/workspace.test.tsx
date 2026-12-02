@@ -56,7 +56,9 @@ describe('Workspace interaction and provider-idle boundaries', () => {
     expect(screen.getByRole('heading', { name: 'AI Integrated Coaching Tool' })).toBeTruthy()
     expect(screen.getByText('Prototype')).toBeTruthy()
     expect(screen.getByText('Fictional Grade 5 Data')).toBeTruthy()
-    expect(screen.getByText('Optional Assistance')).toBeTruthy()
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Use Guided Planning' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Challenge My Interpretation' })).toBeTruthy()
     expect(screen.getByText('No Suggestion to Review')).toBeTruthy()
   })
 

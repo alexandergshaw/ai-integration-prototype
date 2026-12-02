@@ -1,5 +1,5 @@
-import { useEffect, useId, useReducer, useRef, useState, type ReactNode } from 'react'
-import { evidence, learningGoal, sourceIds } from '../shared/evidence'
+import { useEffect, useId, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { evidence, learningGoal, proceduralResponse, sourceIds } from '../shared/evidence'
 import { demoScenario, matchesExampleScenario, validateSuggestion } from '../shared/demoExamples'
 import { coachResponseSchema, type CoachAction, type Suggestion } from '../shared/schemas'
 import { formatActivity, initialState, reducer, requestFor, type Decision, type Origin } from './features/ai-decision/state'
@@ -153,7 +153,7 @@ function signalActivity(region: CoachingActivity, input: PreviewInput, active: b
   if (window.parent !== window) window.parent.postMessage({ type: framePreviewMessage, region, input, active }, window.location.origin)
 }
 
-function ActivityLink({ activity, active }: { activity: CoachingActivity; active: boolean }) {
+function ActivityLink({ activity, active, keyboardInput }: { activity: CoachingActivity; active: boolean; keyboardInput: RefObject<boolean> }) {
   const label = coachingActivities[activity]
   useEffect(() => () => {
     signalActivity(activity, 'pointer', false)
@@ -171,7 +171,7 @@ function ActivityLink({ activity, active }: { activity: CoachingActivity; active
   return <a {...props} href={parentUrl.href} target="_parent" aria-label={label + ' — Back to Diagram'}
     onPointerEnter={event => { if (event.pointerType !== 'touch') signalActivity(activity, 'pointer', true) }}
     onPointerLeave={() => signalActivity(activity, 'pointer', false)}
-    onFocus={event => { if (event.currentTarget.matches(':focus-visible')) signalActivity(activity, 'focus', true) }}
+    onFocus={event => { if (keyboardInput.current || event.currentTarget.matches(':focus-visible')) signalActivity(activity, 'focus', true) }}
     onBlur={() => signalActivity(activity, 'focus', false)}
     onKeyDown={event => {
       if (event.key === 'Escape') {
@@ -183,10 +183,9 @@ function ActivityLink({ activity, active }: { activity: CoachingActivity; active
 }
 
 function EvidenceRail({ highlighted, activity }: { highlighted: boolean; activity?: ReactNode }) {
-  const [initiallyOpen] = useState(() => !window.matchMedia?.('(max-width: 1099px)').matches)
-  const disclosure = <details id="evidence-disclosure" className="evidence-rail" open={initiallyOpen}
+  const disclosure = <details id="evidence-disclosure" className="evidence-rail"
     data-coaching-highlight={highlighted ? '' : undefined} data-coaching-primary={highlighted && activity ? '' : undefined}>
-    <summary>Evidence & Lesson Context <span>Read Only</span></summary>
+    <summary><strong>Evidence &amp; Lesson Context</strong><span className="evidence-excerpt">Student Work on 0.3 × 0.4 · “{proceduralResponse.text}”</span></summary>
     <div className="rail-content">
       <div className="eyebrow">Grade 5 · Decimal Multiplication</div>
       <h2>Why Hundredths?</h2>
@@ -258,6 +257,26 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null,
   const [state, dispatch] = useReducer(reducer, initialState)
   const active = useRef<{ id: string; controller: AbortController; timer: number } | null>(null)
   const feedback = useRef<HTMLHeadingElement>(null)
+  const keyboardInput = useRef(false)
+  useEffect(() => {
+    if (!embedded || window.parent === window) return
+    // A native fragment jump transfers focus across documents. The receiving
+    // browser document can still have pointer modality from an earlier edit.
+    const documents = [document]
+    try { documents.push(window.parent.document) } catch { /* Only same-origin hosts participate. */ }
+    const onKeyboard = () => { keyboardInput.current = true }
+    const onPointer = () => { keyboardInput.current = false }
+    for (const doc of documents) {
+      doc.addEventListener('keydown', onKeyboard, true)
+      doc.addEventListener('pointerdown', onPointer, true)
+    }
+    return () => {
+      for (const doc of documents) {
+        doc.removeEventListener('keydown', onKeyboard, true)
+        doc.removeEventListener('pointerdown', onPointer, true)
+      }
+    }
+  }, [embedded])
   const { targetRef, reveal, announce, announcement } = useRevealHighlight()
   const fieldName: Record<CoachAction, 'interpretation' | 'inquiry' | 'activity'> = {
     challenge: 'interpretation', refine_inquiry: 'inquiry', suggest_activity: 'activity',
@@ -270,10 +289,6 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null,
     request.controller.abort()
   }
   useEffect(() => () => retire(), [])
-  useEffect(() => {
-    const disclosure = document.getElementById('evidence-disclosure') as HTMLDetailsElement | null
-    if (disclosure) disclosure.open = window.matchMedia('(min-width: 1100px)').matches
-  }, [])
   useEffect(() => {
     if (!architectureRegion || !revealActivity) return
     const timer = window.setTimeout(() => {
@@ -291,8 +306,8 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null,
 
   const busy = !!state.request
   const highlight = (...regions: (CoachingRegion | undefined)[]) => architectureRegion !== null && regions.includes(architectureRegion) ? '' : undefined
-  const activity = (id: CoachingActivity) => embedded ? <ActivityLink activity={id} active={architectureRegion === id} /> : undefined
-  const reviewDraft = (step: number) => state.step === step && !state.pending
+  const activity = (id: CoachingActivity) => embedded ? <ActivityLink activity={id} active={architectureRegion === id} keyboardInput={keyboardInput} /> : undefined
+  const reviewDraft = !state.pending
   const inquiryChanged = !!state.confirmedInquiry && state.inquiryDraft.trim() !== state.confirmedInquiry
   const currentAction: CoachAction = state.step === 1 ? 'challenge' : state.step === 2 ? 'refine_inquiry' : 'suggest_activity'
   const navigateToSource = (id: string) => {
@@ -385,222 +400,184 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null,
     } finally { retire(id) }
   }
 
-  return <>
-    <header className={embedded ? 'topbar topbar--embedded' : 'topbar'}>
-      <Brand />
-      <div className="header-actions">{!embedded && <a className="workspace-example-link" href={inquiryExamplePath}>Back to the Case Study</a>}<span className="fictional-label">Fictional Grade 5 Data</span>
-        <button className="text-button" onClick={() => {
-          if (window.confirm('Clear your drafts and decisions for a fresh demonstration?')) {
-            retire(); dispatch({ type: 'reset' })
-          }
-        }}>Reset Demo</button>
-        <button className="text-button" onClick={async () => {
-          retire()
-          dispatch({ type: 'cancel' })
-          try {
-            const response = await changeSession('DELETE', {})
-            if (!response.ok) throw new Error('Could not lock the demo. Please try again.')
-            dispatch({ type: 'reset' }); onLock()
-          } catch {
-            dispatch({ type: 'start', id: 'logout', action: currentAction })
-            dispatch({ type: 'error', requestId: 'logout', message: 'Could not lock the demo. Please try again.' })
-          }
-        }}>Lock Demo</button>
-      </div>
-    </header>
-    <main id="workspace" className={embedded ? 'workspace workspace--embedded' : 'workspace'}>
+  const interpretationReady = state.challengeDecided && !!state.confirmedInterpretation &&
+    state.educatorInterpretation.trim() === state.confirmedInterpretation
+  const interpretationPrerequisite = interpretationReady ? undefined : 'Confirm your interpretation to unlock this step.'
+  const rehearsalPrerequisite = interpretationPrerequisite ?? (!state.confirmedInquiry || inquiryChanged ? 'Confirm your inquiry to unlock this step.' : undefined)
+  const supportVisible = Boolean(state.pending || busy || state.error || state.guide)
+  return <main id="workspace" className={embedded ? 'workspace workspace--embedded' : 'workspace'}>
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
-      <div className="workspace-heading">
+      <header className="workspace-heading">
+        <div className="workspace-masthead"><Brand />{!embedded && <a className="workspace-example-link" href={inquiryExamplePath}>Back to the Case Study</a>}</div>
         <h1>{coachingToolName}</h1>
-        <p>Examine evidence, shape an inquiry, and plan a rehearsal. You decide what to keep.</p>
-        <details className="how-it-works">
-          <summary>How This Works</summary>
-          <ol className="how-it-works-steps">
-            <li>Examine the fictional evidence.</li>
-            <li>Write your own interpretation.</li>
-            <li>Optionally request an AI challenge or use guided planning.</li>
-            <li>Accept, reject, or keep your work—your decision.</li>
-            <li>Confirm an interpretation, then a PLC inquiry.</li>
-            <li>Draft and confirm a short rehearsal.</li>
-          </ol>
-          <p>AI runs only when you ask and never confirms anything for you. You control every final decision.</p>
-        </details></div>
-      <div className="workspace-grid">
+        <p>Fictional Grade 5 Data</p>
+      </header>
+      <nav className="stepper" aria-label="Coaching Steps">{[
+        { name: 'Challenge', prerequisite: undefined },
+        { name: 'Refine', prerequisite: interpretationPrerequisite },
+        { name: 'Rehearse', prerequisite: rehearsalPrerequisite },
+      ].map(({ name, prerequisite }, index) =>
+        <button key={name} aria-current={state.step === index + 1 ? 'step' : undefined}
+          title={prerequisite} disabled={!!prerequisite}
+          onClick={() => navigate((index + 1) as 1 | 2 | 3)}><span>{index + 1}</span>{name}</button>)}</nav>
+      <section className="editor-content" aria-labelledby="current-task">
+        <h2 id="current-task">{state.step === 1 ? 'Interpret the Evidence' : state.step === 2 ? 'Draft an Inquiry' : 'Plan a 15-Minute Rehearsal'}</h2>
         <EvidenceRail highlighted={highlight('workspace', 'approved-context') !== undefined} activity={activity('approved-context')} />
-        <section className="educator-panel" aria-label="Educator Workspace">
-          <nav className="stepper" aria-label="Coaching Steps">{(['Challenge', 'Refine', 'Rehearse'] as const).map((name, index) =>
-            <button key={name} aria-current={state.step === index + 1 ? 'step' : undefined}
-              title={index === 1 && (!state.challengeDecided || !state.confirmedInterpretation ||
-                state.educatorInterpretation.trim() !== state.confirmedInterpretation) ? 'Confirm your interpretation to unlock this step.'
-                : index === 2 && (!state.confirmedInquiry || inquiryChanged) ? 'Confirm your inquiry to unlock this step.' : undefined}
-              disabled={index === 1 && (!state.challengeDecided || !state.confirmedInterpretation ||
-                state.educatorInterpretation.trim() !== state.confirmedInterpretation) ||
-                index === 2 && (!state.confirmedInquiry || inquiryChanged)}
-              onClick={() => navigate((index + 1) as 1 | 2 | 3)}><span>{index + 1}</span>{name}</button>)}</nav>
-          <p className="step-hint" role="note">{state.step === 1
-            ? (state.challengeDecided ? 'Next: confirm your interpretation to unlock Refine.'
-              : 'Next: continue with your interpretation to unlock Refine. Requesting an AI challenge is optional.')
-            : state.step === 2
-              ? (inquiryChanged ? 'Next: confirm your changed inquiry to unlock Rehearse.' : 'Next: confirm your inquiry to unlock Rehearse.')
-              : (state.confirmedActivity ? 'Activity confirmed. Refine any step or revisit your inquiry anytime.'
-                : 'Next: confirm your activity once it aligns with your confirmed inquiry.')}</p>
-          <div className="editor-content">
-            <span className="status-label">Your Draft</span>
-            <h2>{state.step === 1 ? 'Interpret the Evidence' : state.step === 2 ? 'Draft an Inquiry' : 'Plan a Rehearsal'}</h2>
-            <p className="section-intro">{state.step === 1 ? 'What might the student work be telling us? Hold your interpretation as a hypothesis, not a finding.'
-              : state.step === 2 ? 'Refine or keep your question. Only your separate confirmation makes it authoritative.'
-                : 'Rehearse one mathematical idea in 15 minutes. The PLC still decides its classroom strategy.'}</p>
-            {reviewDraft(1) && activity('review')}
-            <div className="label-with-tip"><label htmlFor="interpretation">Your Interpretation</label>
-              <InfoTip label="About Your Interpretation">
-                Your explanation of what the student evidence may suggest. You can revise it at any time.
-              </InfoTip></div>
-            <textarea id="interpretation" ref={targetRef('interpretation')} maxLength={2000} rows={5} value={state.educatorInterpretation}
-              data-coaching-primary={highlight(reviewDraft(1) ? 'review' : undefined)}
-              data-coaching-highlight={highlight('workspace', state.step === 1 ? 'review' : undefined, state.step === 1 ? 'approved-context' : undefined)}
-              onChange={(event) => edit('educatorInterpretation', event.target.value)} />
-            {state.draftSources.educatorInterpretation && <Provenance origin={state.draftSources.educatorInterpretation.origin} action="challenge" />}
-            {state.step === 1 && <InterpretationSource state={state} onSelect={selectInterpretation} />}
-            <p className="field-note">Your interpretation stays yours, even when you accept an AI question.</p>
-            {state.step !== 1 && state.confirmedInterpretation &&
-              <div className="confirmed-inquiry" data-coaching-highlight={highlight(state.step === 2 ? 'approved-context' : undefined)}><span className="eyebrow">Educator-Confirmed Interpretation <InfoTip label="About the Confirmed Interpretation">
-                The explanation you've chosen to use for planning. AI suggestions do not confirm it automatically.
-              </InfoTip></span><p>{state.confirmedInterpretation}</p>
-                <InterpretationSource state={state} onSelect={selectInterpretation} /></div>}
-            {state.step !== 1 && <>
-              {reviewDraft(2) && activity('review')}
-              <div className="field-heading"><div className="label-with-tip"><label htmlFor="inquiry">Your PLC Question</label>
-                <InfoTip label="About Your PLC Question">
-                  The question your team will investigate. Only your separate confirmation makes it authoritative.
-                </InfoTip></div>
-                <span className="status-label">{state.confirmedInquiry && !inquiryChanged ? 'Educator Confirmed' : 'Your Draft'}</span></div>
-              <textarea id="inquiry" ref={targetRef('inquiry')} maxLength={2000} rows={4} value={state.inquiryDraft}
-                data-coaching-primary={highlight(reviewDraft(2) ? 'review' : undefined)}
-                data-coaching-highlight={highlight('workspace', state.step === 2 ? 'review' : undefined, state.step === 2 ? 'approved-context' : undefined)}
-                onChange={(event) => edit('inquiryDraft', event.target.value)} />
-              {state.draftSources.inquiryDraft && <Provenance origin={state.draftSources.inquiryDraft.origin} action="refine_inquiry" />}
-              {inquiryChanged && <p className="notice">Unconfirmed edits. Confirm your changed inquiry before requesting a rehearsal.</p>}
-            </>}
-            <div className="request-area" data-coaching-highlight={highlight('api')}>
-              {activity('request-feedback')}
-              <div className="support-actions"><button className="primary" data-coaching-highlight={highlight('request-feedback')}
-                data-coaching-primary={highlight('request-feedback')} onClick={requestSuggestion} disabled={busy || !!state.pending ||
-                (state.step === 1 ? !state.educatorInterpretation.trim() : state.step === 2 ? !state.inquiryDraft.trim() : !state.confirmedInquiry || inquiryChanged)}>
-                {state.guide ? 'Try AI' : state.step === 1 ? state.challengeDecided ? 'Try Another Challenge' : 'Challenge My Interpretation'
-                  : state.step === 2 ? 'Suggest a Stronger PLC Question' : 'Suggest a PLC Activity'}
-              </button>
-                <button className="secondary" onClick={useGuide} disabled={state.supportBlocked}>Use Guided Planning</button>
-                <InfoTip label="About Guided Planning">
-                  Use structured questions to develop your plan without requesting a new AI suggestion.
-                </InfoTip></div>
-              <p className="field-note">AI runs only when you ask. Accepting copies a suggestion into a draft.</p>
-              {busy && <div className="request-loading">
-                <p className="loading-indicator"><Spinner /><span>Reviewing the Evidence…</span></p>
-                <button className="secondary" onClick={stop}>Cancel Request</button>
-              </div>}
-            </div>
-            {state.step === 1 && <button className="secondary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.educatorInterpretation.trim() || busy || !!state.pending}
-              onClick={confirmStep1}>
-              {state.challengeDecided ? 'Confirm Interpretation and Continue →' : 'Continue With My Interpretation →'}
-            </button>}
-            {state.step === 2 && <button className="secondary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.inquiryDraft.trim() || busy || !!state.pending}
-              onClick={confirmInquiry}>Confirm Inquiry →</button>}
-            {state.step === 2 && state.decisions.at(-1)?.suggestion.action === 'challenge' && state.decisions.at(-1)?.choice === 'rejected' &&
-              <p className="notice">Continue with my interpretation: your original question is unchanged. Refinement is optional.</p>}
-            {state.step === 3 && <>
-              <div className="confirmed-inquiry" data-coaching-highlight={highlight('approved-context')}><span className="eyebrow">Educator Confirmed · Request Context</span><p>{state.confirmedInquiry}</p></div>
-              {reviewDraft(3) && activity('review')}
-              <div className="field-heading"><label htmlFor="activity">Activity Preview</label><span className="status-label">
-                {state.activityNeedsReview ? 'Needs Review' : state.confirmedActivity ? 'Educator Confirmed' : 'Your Draft / Needs Confirmation'}</span></div>
-              <textarea id="activity" ref={targetRef('activity')} maxLength={12000} rows={8} value={state.activityDraft}
-                data-coaching-primary={highlight(reviewDraft(3) ? 'review' : undefined)}
-                data-coaching-highlight={highlight('workspace', 'review')}
-                placeholder="Write your own activity using the planning support, or request an AI suggestion."
-                onChange={(event) => edit('activityDraft', event.target.value)} />
-              {state.draftSources.activityDraft && <Provenance origin={state.draftSources.activityDraft.origin} action="suggest_activity" />}
-              {state.activityNeedsReview && <div className="notice">Review this activity for alignment with your confirmed inquiry before confirming it.
-                <button className="secondary" disabled={inquiryChanged || busy} onClick={() => dispatch({ type: 'reviewActivity' })}>Review Accepted Activity</button></div>}
-              <button className="secondary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.activityDraft.trim() || state.activityNeedsReview || inquiryChanged || busy || !!state.pending}
-                onClick={confirmActivity}>Confirm Activity</button>
-              <p className="field-note">Confirmation means you choose to bring this rehearsal to discussion—not that the team has selected a classroom change.</p>
-            </>}
-          </div>
+        {state.step === 1 && <>
+          {reviewDraft && activity('review')}
+          <div className="label-with-tip"><label htmlFor="interpretation">Your Interpretation</label>
+            <InfoTip label="About Your Interpretation">
+              Your explanation of what the student evidence may suggest. You can revise it at any time.
+            </InfoTip></div>
+          <textarea id="interpretation" ref={targetRef('interpretation')} maxLength={2000} rows={3} value={state.educatorInterpretation}
+            data-coaching-primary={highlight(reviewDraft ? 'review' : undefined)}
+            data-coaching-highlight={highlight('workspace', 'review', 'approved-context')}
+            onChange={(event) => edit('educatorInterpretation', event.target.value)} />
+          {state.draftSources.educatorInterpretation && <Provenance origin={state.draftSources.educatorInterpretation.origin} action="challenge" />}
+          <InterpretationSource state={state} onSelect={selectInterpretation} />
+        </>}
+        {state.step === 2 && <>
+          <div className="confirmed-inquiry" data-coaching-highlight={highlight('approved-context')}><strong>Confirmed Interpretation</strong><p>{state.confirmedInterpretation}</p></div>
+          {reviewDraft && activity('review')}
+          <div className="label-with-tip"><label htmlFor="inquiry">Your PLC Question</label>
+            <InfoTip label="About Your PLC Question">
+              The question your team will investigate. Only your separate confirmation makes it authoritative.
+            </InfoTip></div>
+          <textarea id="inquiry" ref={targetRef('inquiry')} maxLength={2000} rows={4} value={state.inquiryDraft}
+            data-coaching-primary={highlight(reviewDraft ? 'review' : undefined)}
+            data-coaching-highlight={highlight('workspace', 'review', 'approved-context')}
+            onChange={(event) => edit('inquiryDraft', event.target.value)} />
+          {state.draftSources.inquiryDraft && <Provenance origin={state.draftSources.inquiryDraft.origin} action="refine_inquiry" />}
+          {inquiryChanged && <p className="notice">Unconfirmed edits. Confirm your changed inquiry before requesting a rehearsal.</p>}
+        </>}
+        {state.step === 3 && <>
+          <div className="confirmed-inquiry" data-coaching-highlight={highlight('approved-context')}><strong>Confirmed PLC Question</strong><p>{state.confirmedInquiry}</p></div>
+          {reviewDraft && activity('review')}
+          <div className="field-heading"><label htmlFor="activity">Activity Preview</label><span className="status-label">
+            {state.activityNeedsReview ? 'Needs Review' : state.confirmedActivity ? 'Educator Confirmed' : 'Your Draft / Needs Confirmation'}</span></div>
+          <textarea id="activity" ref={targetRef('activity')} maxLength={12000} rows={8} value={state.activityDraft}
+            data-coaching-primary={highlight(reviewDraft ? 'review' : undefined)}
+            data-coaching-highlight={highlight('workspace', 'review')}
+            placeholder="Describe one mathematical idea your team will practice and how you’ll spend the 15 minutes."
+            onChange={(event) => edit('activityDraft', event.target.value)} />
+          {state.draftSources.activityDraft && <Provenance origin={state.draftSources.activityDraft.origin} action="suggest_activity" />}
+          {state.activityNeedsReview && <div className="notice">Review this activity for alignment with your confirmed inquiry before confirming it.
+            <button className="secondary" disabled={inquiryChanged || busy} onClick={() => dispatch({ type: 'reviewActivity' })}>Review Accepted Activity</button></div>}
+        </>}
+        {state.step === 1 && <button className="primary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.educatorInterpretation.trim() || busy || !!state.pending}
+          onClick={confirmStep1}>
+          {state.challengeDecided ? 'Confirm Interpretation and Continue →' : 'Continue With My Interpretation →'}
+        </button>}
+        {state.step === 2 && <button className="primary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.inquiryDraft.trim() || busy || !!state.pending}
+          onClick={confirmInquiry}>Confirm Inquiry →</button>}
+        {state.step === 3 && <button className="primary confirm-button" data-coaching-highlight={highlight('review')}
+          disabled={!state.activityDraft.trim() || state.activityNeedsReview || inquiryChanged || busy || !!state.pending} onClick={confirmActivity}>Confirm Activity</button>}
+        {state.step === 3 && state.confirmedActivity && <p className="confirmation-note" role="status">Activity confirmed for your team discussion.</p>}
+        <div className="request-area" data-coaching-highlight={highlight('api')}>
+          {activity('request-feedback')}
+          <div className="support-actions"><button className="secondary request-action" data-coaching-highlight={highlight('request-feedback')}
+            data-coaching-primary={highlight('request-feedback')} onClick={requestSuggestion} disabled={busy || !!state.pending ||
+            (state.step === 1 ? !state.educatorInterpretation.trim() : state.step === 2 ? !state.inquiryDraft.trim() : !state.confirmedInquiry || inquiryChanged)}>
+            {state.guide ? 'Try AI' : state.step === 1 ? state.challengeDecided ? 'Try Another Challenge' : 'Challenge My Interpretation'
+              : state.step === 2 ? 'Suggest a Stronger PLC Question' : 'Suggest a PLC Activity'}
+          </button>
+            <button className="text-button" onClick={useGuide} disabled={state.supportBlocked}>Use Guided Planning</button>
+            <InfoTip label="About Guided Planning">
+              Use structured questions to develop your plan without requesting a new AI suggestion.
+            </InfoTip></div>
+
+          {busy && <div className="request-loading">
+            <button className="secondary" onClick={stop}>Cancel Request</button>
+          </div>}
+        </div>
+      </section>
+      <section className="workspace-feedback" aria-label="Coaching Feedback">
+        {activity('return-suggestion')}
+        <section ref={targetRef('suggestion-panel')} className={`suggestion-panel ${supportVisible ? 'has-support' : 'is-idle'}`} tabIndex={-1} aria-labelledby="suggestion-title" aria-busy={busy}
+          data-coaching-primary={highlight('return-suggestion')}
+          data-coaching-highlight={highlight('api', 'checked-suggestion', 'return-suggestion', 'integration')}>
+          <h2 id="suggestion-title" ref={feedback} tabIndex={-1}>{state.pending ? actionNames[currentAction] : busy ? 'Preparing Feedback' : state.error ? 'Feedback Unavailable' : state.guide ? 'Guided Planning' : 'No Suggestion to Review'}</h2>
+          <p className="sr-only" role="status">{state.guide && !busy && !state.pending ? 'Guided planning is ready. Your draft is unchanged.' : ''}</p>
+          {busy ? <p className="loading-indicator" role="status"><Spinner />Reviewing the Evidence…</p>
+            : state.pending ? <>
+              <Provenance origin={state.pending.origin} action={state.pending.suggestion.action} explain />
+              <p>{state.pending.origin === 'demo' ? 'Built-in example ready for review.' : 'AI suggestion ready for review.'}</p>
+              <LiveModelCallout model={state.pending.origin === 'gemini' ? state.pending.model : undefined} />
+              <SuggestionContent suggestion={state.pending.suggestion} />
+              <Sources ids={state.pending.suggestion.sourceIds} onNavigate={navigateToSource} />
+              <div className="uncertainty"><h3>Uncertainty &amp; Limits</h3><p>{state.pending.suggestion.limitations}</p></div>
+              <details className="activity-detail more-detail"><summary>More Detail</summary>
+                <h3 className="small-heading">Why Investigate This?</h3><p>{state.pending.suggestion.rationale}</p></details>
+              {activity('review')}
+              <div className="decision-buttons" data-coaching-highlight={highlight('checked-suggestion', 'review')} data-coaching-primary={highlight('review')}>
+                <button className="primary" onClick={() => decide('accepted')}>Accept Suggestion</button>
+                <button className="secondary" onClick={() => decide('rejected')}>Reject Suggestion</button>
+              </div><p className="field-note">Accept → editable draft. Reject → your work stays unchanged.</p>
+            </> : state.guide && !state.supportBlocked ? <PlanningGuide action={currentAction}
+              examplesAvailable={matchesExampleScenario(state.scenario, sourceIds)} onNavigate={navigateToSource}
+              onExample={() => {
+                if (state.fallback) dispatch({ type: 'demo', failedRequestId: state.fallback.id,
+                  id: crypto.randomUUID(), at: new Date().toISOString() })
+              }} /> : null}
+          {state.error && <p className="error" role="alert">{state.error}</p>}
+          {(state.outcome === 'provider_failure' || state.outcome === 'ui_deadline') &&
+            <details className="activity-detail service-details"><summary>Service Details</summary>
+              <p>No new AI suggestion was returned for this request.</p>
+              {state.outcome === 'ui_deadline' && <p>The workspace waiting limit was reached; this does not establish a provider failure. Stopping the browser request does not guarantee provider processing or charges stopped.</p>}
+            </details>}
         </section>
-        <aside className="ai-column" aria-label="Planning Support and Your Decisions">
-          {activity('return-suggestion')}
-          <section ref={targetRef('suggestion-panel')} className={`suggestion-panel ${state.pending ? 'has-suggestion' : ''}`} tabIndex={-1} aria-labelledby="suggestion-title" aria-busy={busy}
-            data-coaching-primary={highlight('return-suggestion')}
-            data-coaching-highlight={highlight('api', 'checked-suggestion', 'return-suggestion', 'integration')}>
-            <div className="ai-panel-heading"><div><span className="eyebrow">{state.pending ? 'For Your Review / Not Confirmed' : 'Optional Assistance'}</span>
-              <h2 id="suggestion-title" ref={feedback} tabIndex={-1}>{state.pending ? actionNames[currentAction] : 'Planning Support'}</h2></div></div>
-            <p className="sr-only" role="status">{state.guide && !busy && !state.pending ? 'Guided planning is ready. Your draft is unchanged.' : ''}</p>
-            {busy ? <div className="empty-state loading-state" role="status" aria-live="polite">
-              <h3><Spinner />Reviewing the Evidence…</h3><p>Your interpretation and submitted evidence stay in place while the suggestion is prepared.</p></div>
-              : state.pending ? <>
-                <Provenance origin={state.pending.origin} action={state.pending.suggestion.action} explain />
-                <p>{state.pending.origin === 'demo' ? 'Built-in example ready for review.' : 'AI suggestion ready for review.'}</p>
-                <LiveModelCallout model={state.pending.origin === 'gemini' ? state.pending.model : undefined} />
-                <SuggestionContent suggestion={state.pending.suggestion} />
-                <Sources ids={state.pending.suggestion.sourceIds} onNavigate={navigateToSource} />
-                <div className="uncertainty"><h3>Uncertainty &amp; Limits</h3><p>{state.pending.suggestion.limitations}</p></div>
-                <details className="activity-detail more-detail"><summary>More Detail</summary>
-                  <h3 className="small-heading">Why Investigate This?</h3><p>{state.pending.suggestion.rationale}</p></details>
-                {activity('review')}
-                <div className="decision-buttons" data-coaching-highlight={highlight('checked-suggestion', 'review')} data-coaching-primary={highlight('review')}>
-                  <button className="primary" onClick={() => decide('accepted')}>Accept Suggestion</button>
-                  <button className="secondary" onClick={() => decide('rejected')}>Reject Suggestion</button>
-                </div><p className="field-note">Accept → editable draft. Reject → your work stays unchanged.</p>
-              </> : state.guide && !state.supportBlocked ? <PlanningGuide action={currentAction}
-                examplesAvailable={matchesExampleScenario(state.scenario, sourceIds)} onNavigate={navigateToSource}
-                onExample={() => {
-                  if (state.fallback) dispatch({ type: 'demo', failedRequestId: state.fallback.id,
-                    id: crypto.randomUUID(), at: new Date().toISOString() })
-                }} /> : <div className="empty-state">
-                <h3>No Suggestion to Review</h3>
-                <p>{state.decisions.length ? 'Continue with your draft or request another suggestion. Confirmation is a separate action.'
-                  : state.step === 1 ? 'Your evidence and interpretation are ready. Request a challenge to explore an alternative explanation, or use guided planning.'
-                    : state.step === 2 ? 'Request a stronger PLC question, or use guided planning. Review sources and limits before accepting or rejecting.'
-                      : 'Request a rehearsal activity, or use guided planning. Review sources and limits before accepting or rejecting.'}</p></div>}
-            {state.error && <p className="error" role="alert">{state.error}</p>}
-            {(state.outcome === 'provider_failure' || state.outcome === 'ui_deadline') &&
-              <details className="activity-detail service-details"><summary>Service Details</summary>
-                <p>No new AI suggestion was returned for this request.</p>
-                {state.outcome === 'ui_deadline' && <p>The workspace waiting limit was reached; this does not establish a provider failure. Stopping the browser request does not guarantee provider processing or charges stopped.</p>}
-              </details>}
-          </section>
-          <section className="decision-trail" aria-label="Decision Trail">
-            <div className="trail-heading"><h2>Your Decision Trail <span>{state.decisions.length}</span></h2>
-              <InfoTip label="About the Decision Trail">
-                A record of suggestions you accepted or rejected. It is for your reference and is never sent back to the AI.
-              </InfoTip></div>
-            {!state.decisions.length ? <p>No decisions recorded yet. Suggestions you accept or reject will appear here.</p> :
-              [...state.decisions].reverse().map((decision) => <details key={decision.id} className="decision-record">
-                <summary><span>{actionNames[decision.suggestion.action]}</span><b data-decision={decision.choice}>{decisionLabels[decision.choice]}</b>
-                  <span className="status-label">{decision.origin === 'demo' ? 'Built-In Example' : 'AI Suggestion'}</span>
-                </summary>
-                {decision.origin === 'demo' && <p>Prepared scenario: {demoScenario[decision.suggestion.action]}</p>}
-                {decision.origin === 'gemini' && <LiveModelCallout model={decision.model} />}
-                <time dateTime={decision.at}>{new Date(decision.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
-                <p>{decision.appliedToDraft ? 'Copied to an editable draft. Separate confirmation required.'
-                  : 'Not copied. Educator work preserved; not used as later request context.'}</p>
-                <p className="history-content">{decision.suggestion.action === 'suggest_activity'
-                  ? formatActivity(decision.suggestion.activity)
-                  : decision.suggestion.action === 'challenge'
-                    ? decision.suggestion.revisedInterpretation : decision.suggestion.suggestedInquiry}</p>
-                {decision.suggestion.action === 'challenge' && <p>
-                  Documented evidence: {decision.suggestion.evidenceConsideration}<br />
-                  Opposing reading: {decision.suggestion.alternativeHypothesis}<br />
-                  {decision.suggestion.probingQuestion}
-                </p>}
-                <p>{decision.suggestion.rationale}</p><p>Limits: {decision.suggestion.limitations}</p>
-                <Sources ids={decision.suggestion.sourceIds} onNavigate={navigateToSource} />
-              </details>)}
-          </section>
-        </aside>
-      </div>
-      <footer>AI integration demo · Fictional, de-identified evidence · Session-only drafts · The educator owns every decision · Not a Leading Educators product or endorsement.</footer>
+      </section>
+      <details className="decision-trail">
+        <summary><h2>Your Decision Trail <span>{state.decisions.length}</span></h2></summary>
+        {!state.decisions.length ? <p>No decisions recorded yet. Suggestions you accept or reject will appear here.</p> :
+          [...state.decisions].reverse().map((decision) => <details key={decision.id} className="decision-record">
+            <summary><span>{actionNames[decision.suggestion.action]}</span><b data-decision={decision.choice}>{decisionLabels[decision.choice]}</b>
+              <span className="status-label">{decision.origin === 'demo' ? 'Built-In Example' : 'AI Suggestion'}</span>
+            </summary>
+            {decision.origin === 'demo' && <p>Prepared scenario: {demoScenario[decision.suggestion.action]}</p>}
+            {decision.origin === 'gemini' && <LiveModelCallout model={decision.model} />}
+            <time dateTime={decision.at}>{new Date(decision.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+            <p>{decision.appliedToDraft ? 'Copied to an editable draft. Separate confirmation required.'
+              : 'Not copied. Educator work preserved; not used as later request context.'}</p>
+            <p className="history-content">{decision.suggestion.action === 'suggest_activity'
+              ? formatActivity(decision.suggestion.activity)
+              : decision.suggestion.action === 'challenge'
+                ? decision.suggestion.revisedInterpretation : decision.suggestion.suggestedInquiry}</p>
+            {decision.suggestion.action === 'challenge' && <p>
+              Documented evidence: {decision.suggestion.evidenceConsideration}<br />
+              Opposing reading: {decision.suggestion.alternativeHypothesis}<br />
+              {decision.suggestion.probingQuestion}
+            </p>}
+            <p>{decision.suggestion.rationale}</p><p>Limits: {decision.suggestion.limitations}</p>
+            <Sources ids={decision.suggestion.sourceIds} onNavigate={navigateToSource} />
+          </details>)}
+      </details>
+      <footer className="workspace-footer">
+        <details className="how-it-works"><summary>How This Works</summary>
+          <p>Start with the student work. You can request feedback or use guided planning at any step. Accepting a suggestion copies it to your draft. You choose what to confirm and bring to your team.</p>
+        </details>
+        <div className="session-actions">
+          <button className="text-button" onClick={() => {
+            if (window.confirm('Clear your drafts and decisions for a fresh demonstration?')) {
+              retire(); dispatch({ type: 'reset' })
+            }
+          }}>Reset Demo</button>
+          <button className="text-button" onClick={async () => {
+            retire()
+            dispatch({ type: 'cancel' })
+            try {
+              const response = await changeSession('DELETE', {})
+              if (!response.ok) throw new Error('Could not lock the demo. Please try again.')
+              dispatch({ type: 'reset' }); onLock()
+            } catch {
+              dispatch({ type: 'start', id: 'logout', action: currentAction })
+              dispatch({ type: 'error', requestId: 'logout', message: 'Could not lock the demo. Please try again.' })
+            }
+          }}>Lock Demo</button>
+        </div>
+        <p>Fictional evidence · Session-only drafts · Independent prototype without Leading Educators endorsement.</p>
+      </footer>
     </main>
-  </>
 }
 
 export default function App() {
