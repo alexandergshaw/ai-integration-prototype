@@ -8,6 +8,26 @@ const session = (authenticated: boolean) => Response.json({ authenticated })
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
+it('offers Google first and retains the requested page and guest sign-in', async () => {
+  const original = window.location.href
+  window.history.replaceState(null, '', '/work/inquiry/?mode=example&googleSignIn=denied#rehearsal')
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ authenticated: false, googleSignIn: true })))
+  try {
+    render(<SessionGate>{() => <div>Private portfolio</div>}</SessionGate>)
+    const google = await screen.findByRole('link', { name: 'Sign In with Google' })
+    expect(google.getAttribute('href')).toBe('/api/google-sign-in?returnTo=%2Fwork%2Finquiry%2F%3Fmode%3Dexample%23rehearsal')
+    expect(screen.getByRole('alert').textContent).toContain('This Google account does not have access.')
+    expect(window.location.search).toBe('?mode=example')
+    const disclosure = screen.getByText('Use a Demo Access Code')
+    expect(disclosure.closest('details')?.open).toBe(false)
+    await userEvent.click(disclosure)
+    expect(disclosure.closest('details')?.open).toBe(true)
+    expect(screen.getByLabelText('Demo Access Code')).toBeTruthy()
+  } finally {
+    window.history.replaceState(null, '', original)
+  }
+})
+
 it('requires sign-in before Projects and clears the page after sign-out', async () => {
   const fetch = vi.fn()
     .mockResolvedValueOnce(session(false))

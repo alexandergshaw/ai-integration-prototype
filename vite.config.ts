@@ -4,6 +4,7 @@ import { examplePath, publishedExamples } from './src/portfolio/catalog.ts'
 
 const serverEnvironment = [
   'GEMINI_API_KEY', 'Gemini_LLM_API_Key', 'GEMINI_MODEL', 'DEMO_ACCESS_CODE', 'SESSION_SECRET',
+  'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI', 'GOOGLE_ALLOWED_EMAILS', 'GOOGLE_ALLOWED_DOMAINS',
 ] as const
 
 function localApi(): Plugin {
@@ -17,13 +18,17 @@ function localApi(): Plugin {
       }
     },
     async configureServer(server) {
-      const [{ default: session }, { default: coach }] = await Promise.all([
+      const [{ default: session }, { default: coach }, { default: googleSignIn }] = await Promise.all([
         server.ssrLoadModule('/api/session.ts'),
         server.ssrLoadModule('/api/coach.ts'),
+        server.ssrLoadModule('/api/google-sign-in.ts'),
+      ])
+      const handlers = new Map([
+        ['/api/session', session], ['/api/coach', coach], ['/api/google-sign-in', googleSignIn],
       ])
       server.middlewares.use((req, res, next) => {
         const path = new URL(req.url ?? '/', 'http://localhost').pathname
-        const handler = path === '/api/session' ? session : path === '/api/coach' ? coach : undefined
+        const handler = handlers.get(path)
         if (!handler) return next()
         void handler(req, res).catch(next)
       })
