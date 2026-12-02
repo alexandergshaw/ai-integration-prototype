@@ -5,7 +5,7 @@ import { coachResponseSchema, type CoachAction, type Suggestion } from '../share
 import { formatActivity, initialState, reducer, requestFor, type Decision, type Origin } from './features/ai-decision/state'
 import { classifyResponse, GUIDED_PLANNING_WAIT_MS } from './features/ai-decision/failure'
 import { useRevealHighlight } from './features/ai-decision/useRevealHighlight'
-import { inquiryExamplePath } from './portfolio/catalog'
+import { coachingToolName, inquiryExamplePath } from './portfolio/catalog'
 import { SessionGate } from './components/SessionGate'
 import { changeSession } from './components/session'
 import './App.css'
@@ -19,7 +19,7 @@ const decisionLabels: Record<Decision['choice'], string> = {
 }
 
 function Brand() {
-  return <a className="brand" href="#workspace">Leading Educators <span>Inquiry / <span>Prototype</span></span></a>
+  return <a className="brand" href="#workspace">Leading Educators <span>Prototype</span></a>
 }
 
 function Spinner() {
@@ -332,7 +332,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
   return <>
     <header className="topbar">
       <Brand />
-      <div className="header-actions"><a className="workspace-example-link" href={inquiryExamplePath}>Back to the Inquiry Example</a><span className="fictional-label">Fictional Grade 5 Data</span>
+      <div className="header-actions"><a className="workspace-example-link" href={inquiryExamplePath}>Back to the Case Study</a><span className="fictional-label">Fictional Grade 5 Data</span>
         <button className="text-button" onClick={() => {
           if (window.confirm('Clear your drafts and decisions for a fresh demonstration?')) {
             retire(); dispatch({ type: 'reset' })
@@ -355,7 +355,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
     <main id="workspace" className="workspace">
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       <div className="workspace-heading">
-        <h1>AI Coaching Workspace</h1>
+        <h1>{coachingToolName}</h1>
         <p>Examine evidence, shape an inquiry, and plan a rehearsal. You decide what to keep.</p>
         <details className="how-it-works">
           <summary>How This Works</summary>

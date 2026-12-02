@@ -25,7 +25,7 @@ export function InquiryWalkthrough() {
     setStatus('draft')
   }
 
-  return <DiagramDemo<Region> diagramTitle="Inquiry Workflow" viewTitle="Walkthrough"
+  return <DiagramDemo<Region> diagramTitle="Coaching Workflow" viewTitle="Walkthrough"
     renderDiagram={hotspot => <ol className="portfolio-steps">
       {stages.map(({ id, title, description }) => <li key={id}>
         <button {...hotspot(id)}><strong>{title}</strong><span>{description}</span></button>

@@ -1,8 +1,8 @@
 # Instructional practice portfolio
 
-Sign in with the demo access code to open **Projects** at `/`. All published work is listed at `/work/`, and Inquiry has a walkthrough at `/work/inquiry/` and a live prototype at `/work/inquiry/demo/`. Example links retain their destination through sign-in. Add approved examples to `src/portfolio/catalog.ts` to give them a card and a shareable page. Keep unpublished artifacts outside this browser-visible catalog.
+Sign in with the demo access code to open **Projects** at `/`. All published work is listed at `/work/`. The **AI Integrated Coaching Tool** has a walkthrough at `/work/inquiry/` and a live prototype at `/work/inquiry/demo/`. Example links retain their destination through sign-in. Add approved examples to `src/portfolio/catalog.ts` to give them a card and a shareable page. Keep unpublished artifacts outside this browser-visible catalog.
 
-## Inquiry prototype
+## AI Integrated Coaching Tool
 
 **AI supports educator thinking; educators own the decisions.**
 

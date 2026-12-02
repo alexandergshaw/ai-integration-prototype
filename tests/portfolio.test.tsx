@@ -27,6 +27,7 @@ describe('Instructional Practice Portfolio', () => {
   it('links from the home and work index to the example and preserves direct access to the gated workspace', () => {
     const { rerender } = render(<Portfolio pathname="/" />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects')
+    expect(screen.getByText('AI Integrated Coaching Tool', { exact: true })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Open the Live Demo' }).getAttribute('href')).toBe(inquiryDemoPath)
     expect(screen.getByRole('link', { name: 'Explore the Example' }).getAttribute('href')).toBe('/work/inquiry/')
     expect(screen.getByRole('heading', { name: 'From Student Evidence to a PLC Rehearsal' })).toBeTruthy()
