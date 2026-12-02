@@ -7,31 +7,31 @@ export function InquiryWalkthrough({ onSessionLocked }: { onSessionLocked?: () =
   const frameId = useId()
 
   return <div className="portfolio-live-walkthrough">
-    <DiagramDemo<CoachingRegion> diagramTitle="System Architecture" viewTitle="Live App Walkthrough" headingLevel="h3"
+    <DiagramDemo<CoachingRegion> diagramTitle="System Architecture" viewTitle="Live App Walkthrough" headingLevel="h3" interaction="preview"
       renderDiagram={hotspot => <div className="portfolio-architecture">
         <section className="portfolio-architecture-browser" aria-label="In the Browser">
           <span className="portfolio-label">In the Browser</span>
           <div>
-            <button {...hotspot('workspace')}><strong>Educator Workspace</strong><span>Read evidence and write a draft.</span></button>
-            <button {...hotspot('review')}><strong>Educator Review</strong><span>Compare, revise, and confirm.</span></button>
+            <button className="portfolio-architecture-node" {...hotspot('workspace')}><strong>Educator Workspace</strong><span>Review evidence and draft an interpretation.</span></button>
+            <button className="portfolio-architecture-node" {...hotspot('review')}><strong>Educator Review</strong><span>Evaluate feedback and confirm a decision.</span></button>
           </div>
         </section>
         <div className="portfolio-architecture-connection">
-          <button {...hotspot('request-feedback')}><b aria-hidden="true">↓</b> Request Feedback</button>
-          <button {...hotspot('checked-suggestion')}><b aria-hidden="true">↑</b> Return Checked Suggestion</button>
+          <button className="portfolio-flow" {...hotspot('request-feedback')}><span className="portfolio-flow-line" aria-hidden="true" />Request Feedback</button>
+          <button className="portfolio-flow portfolio-flow--return" {...hotspot('checked-suggestion')}><span className="portfolio-flow-line" aria-hidden="true" />Return Checked Suggestion</button>
         </div>
-        <button {...hotspot('api')}><strong>Coaching API</strong><span>Check access, evidence, and responses.</span></button>
+        <button className="portfolio-architecture-node portfolio-architecture-api" {...hotspot('api')}><span className="portfolio-architecture-type">Application Service</span><strong>Coaching API</strong><span>Checks access, evidence, and responses.</span></button>
         <div className="portfolio-architecture-connection">
-          <button {...hotspot('approved-context')}><b aria-hidden="true">↓</b> Send Approved Context</button>
-          <button {...hotspot('return-suggestion')}><b aria-hidden="true">↑</b> Return Suggestion</button>
+          <button className="portfolio-flow" {...hotspot('approved-context')}><span className="portfolio-flow-line" aria-hidden="true" />Send Approved Context</button>
+          <button className="portfolio-flow portfolio-flow--return" {...hotspot('return-suggestion')}><span className="portfolio-flow-line" aria-hidden="true" />Return Suggestion</button>
         </div>
-        <button className="portfolio-architecture-external" {...hotspot('integration')}>
-          <strong>AI Integration</strong><span>External service · Generates a suggestion.</span>
+        <button className="portfolio-architecture-node portfolio-architecture-external" {...hotspot('integration')}>
+          <span className="portfolio-architecture-type">External Service</span><strong>AI Integration</strong><span>Generates a suggestion for educator review.</span>
         </button>
         <a className="portfolio-text-action" href={`#${frameId}`}>Go to the Live Walkthrough</a>
         <details>
-          <summary>Read the Request and Response Flow</summary>
-          <p>The educator requests feedback in the browser. The API checks the session and rebuilds approved evidence from source IDs, then sends the selected context to the external AI integration. The suggestion returns through the API, which validates the response and citations before the workspace displays it. The educator reviews and confirms their own draft. Built-in guidance is available in the workspace.</p>
+          <summary>Diagram Key and Data Flow</summary>
+          <p>Down arrows send a request and up arrows return a response over HTTPS. The blue block is the coaching service. The dashed boundary marks the external AI service. The API validates the suggestion and citations before the educator reviews the result.</p>
         </details>
       </div>}
       renderView={active => <div id={frameId} tabIndex={-1}>

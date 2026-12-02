@@ -5,7 +5,6 @@
 .text-button { background: transparent; border: 0; padding: 8px 0; color: var(--le-deep-blue); font-size: var(--text-body); font-weight: 600; }
 .text-button:hover { color: var(--le-deep-blue); text-decoration: underline; }
 .workspace { max-width: 1440px; margin: auto; padding: 28px clamp(16px, 4vw, 48px) 36px; }
-.workspace [data-coaching-highlight] { outline: 3px solid var(--le-deep-blue); outline-offset: 3px; }
 .workspace-heading { margin-bottom: 28px; }
 h1 { margin: 0 0 10px; letter-spacing: -.025em; }
 .workspace-heading > p { color: var(--le-slate); margin: 0; font-size: var(--text-body); line-height: 1.5; }
@@ -227,4 +226,51 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
   .workspace-grid { grid-template-columns: minmax(0, 1fr); }
   .rail-content { display: block; }
   .ai-column { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+}
+
+.topbar--embedded {
+  min-height: 0;
+  padding: 10px clamp(14px, 3vw, 24px);
+  gap: 4px 16px;
+  border-block-start: 4px solid var(--le-teal);
+}
+.topbar--embedded .header-actions { gap: 4px 12px; }
+.topbar--embedded .text-button { font-size: var(--text-small); min-height: 44px; }
+.workspace--embedded { min-height: 100vh; padding: clamp(16px, 3vw, 32px); background: var(--le-warm); }
+.workspace--embedded .workspace-heading { margin-block-end: 18px; }
+.workspace--embedded .workspace-heading::before { content: none; }
+.workspace--embedded .workspace-heading p { max-width: 56ch; }
+.workspace--embedded .workspace-grid { gap: 16px; }
+.workspace--embedded .evidence-rail,
+.workspace--embedded .educator-panel,
+.workspace--embedded .ai-column {
+  padding: clamp(12px, 2vw, 18px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--le-white);
+}
+.workspace--embedded .evidence-rail { padding: 0; }
+.workspace--embedded .stepper { gap: 4px; padding-block-end: 0; border-block-end: 0; }
+.workspace--embedded .stepper button { padding-inline: 4px; }
+.workspace--embedded .editor-content { padding-block-start: 16px; }
+.workspace--embedded .request-area { border-radius: var(--radius-control); padding: 12px 10px 8px; }
+.workspace--embedded .suggestion-panel { border-radius: var(--radius-control); }
+.workspace--embedded .suggestion-panel .ai-panel-heading { padding-block-start: 0; }
+.workspace--embedded :is(.evidence-rail, textarea, .confirmed-inquiry, .request-area, .suggestion-panel, .decision-buttons) {
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+}
+.workspace--embedded [data-coaching-highlight] {
+  outline-color: var(--le-deep-blue);
+  box-shadow: inset 4px 0 0 var(--le-teal);
+  background: var(--surface-teal);
+}
+.workspace--embedded textarea:focus-visible { outline-color: var(--le-cobalt); }
+@media (min-width: 680px) and (max-width: 740px) {
+  .workspace--embedded .workspace-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace--embedded :is(.evidence-rail, textarea, .confirmed-inquiry, .request-area, .suggestion-panel, .decision-buttons) {
+    transition: outline-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+  }
 }

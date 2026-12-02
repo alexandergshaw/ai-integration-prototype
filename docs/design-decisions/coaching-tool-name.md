@@ -11,7 +11,7 @@ Use **AI Integrated Coaching Tool** as the portfolio project name and the live w
 
 ## Walkthrough and architecture pairing
 
-Place **How the Tool Works** after the case study’s fictional student response and instructional question. Put a labeled system diagram beside the inline app walkthrough on desktop. Stack the panels on mobile and give visitors a direct link to the matching demonstration. Use the existing `DiagramDemo` component for hover and keyboard previews, tap or click to pin a step, and Escape to clear it.
+Place **How the Tool Works** after the case study’s fictional student response and instructional question. Put a labeled system diagram beside the embedded app walkthrough on desktop. Stack the panels on mobile and give visitors a direct link to the walkthrough. In this case study the `DiagramDemo` component previews a region on hover, keyboard focus, or touch hold, and clears the preview when that interaction ends.
 
 | Diagram Node | Corresponding Walkthrough View |
 | --- | --- |

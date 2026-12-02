@@ -81,8 +81,7 @@ describe('Instructional Practice Portfolio', () => {
         expect(postMessage).toHaveBeenLastCalledWith({ type: frameMessage, region }, window.location.origin)
         await user.click(arrow)
         await user.unhover(arrow)
-        expect(arrow.getAttribute('aria-pressed')).toBe('true')
-        await user.keyboard('{Escape}')
+        expect(arrow.hasAttribute('aria-pressed')).toBe(false)
         expect(postMessage).toHaveBeenLastCalledWith({ type: frameMessage, region: null }, window.location.origin)
       }
 

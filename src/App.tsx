@@ -241,13 +241,15 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
   }, [])
   useEffect(() => {
     if (!architectureRegion) return
-    const targets = Array.from(document.querySelectorAll('[data-coaching-highlight]'))
-    if (targets.some(target => {
-      const bounds = target.getBoundingClientRect()
-      return bounds.top >= 0 && bounds.top < window.innerHeight - 48
-    })) return
-    const first = targets[0]
-    if (first) window.scrollBy({ top: first.getBoundingClientRect().top - 16, behavior: 'instant' })
+    const timer = window.setTimeout(() => {
+      const first = document.querySelector('[data-coaching-highlight]')
+      if (!first) return
+      const { top } = first.getBoundingClientRect()
+      if (top >= 12 && top < window.innerHeight - 48) return
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollBy({ top: top - 20, behavior: reducedMotion ? 'instant' : 'smooth' })
+    }, 110)
+    return () => window.clearTimeout(timer)
   }, [architectureRegion])
 
   const busy = !!state.request
@@ -345,9 +347,9 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
   }
 
   return <>
-    <header className="topbar">
+    <header className={embedded ? 'topbar topbar--embedded' : 'topbar'}>
       <Brand />
-      <div className="header-actions"><a className="workspace-example-link" href={inquiryExamplePath} target={embedded ? '_parent' : undefined}>Back to the Case Study</a><span className="fictional-label">Fictional Grade 5 Data</span>
+      <div className="header-actions">{!embedded && <a className="workspace-example-link" href={inquiryExamplePath}>Back to the Case Study</a>}<span className="fictional-label">Fictional Grade 5 Data</span>
         <button className="text-button" onClick={() => {
           if (window.confirm('Clear your drafts and decisions for a fresh demonstration?')) {
             retire(); dispatch({ type: 'reset' })
@@ -367,7 +369,7 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
         }}>Lock Demo</button>
       </div>
     </header>
-    <main id="workspace" className="workspace">
+    <main id="workspace" className={embedded ? 'workspace workspace--embedded' : 'workspace'}>
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       <div className="workspace-heading">
         <h1>{coachingToolName}</h1>

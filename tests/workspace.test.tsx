@@ -79,7 +79,7 @@ describe('Workspace interaction and provider-idle boundaries', () => {
     const onLock = vi.fn()
     const { container, rerender } = render(<Workspace embedded onLock={onLock} architectureRegion="request-feedback" />)
     expect(container.querySelector('.request-area')?.hasAttribute('data-coaching-highlight')).toBe(true)
-    expect(screen.getByRole('link', { name: 'Back to the Case Study' }).getAttribute('target')).toBe('_parent')
+    expect(screen.queryByRole('link', { name: 'Back to the Case Study' })).toBeNull()
     rerender(<Workspace embedded onLock={onLock} architectureRegion="approved-context" />)
     expect(container.querySelector('.evidence-rail')?.hasAttribute('data-coaching-highlight')).toBe(true)
     expect(screen.getByRole('textbox', { name: 'Your Interpretation' }).hasAttribute('data-coaching-highlight')).toBe(true)
