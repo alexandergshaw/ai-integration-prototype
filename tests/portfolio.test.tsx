@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Portfolio } from '../src/portfolio/Portfolio'
 import { inquiryDemoPath, inquiryEmbedPath, publishedExamples, resolvePortfolioPage } from '../src/portfolio/catalog'
 import type { PortfolioExample } from '../src/portfolio/catalog'
-import { frameMessage, sessionLockedMessage } from '../src/components/diagram-demo-helpers'
+import { frameMessage, framePreviewMessage, sessionLockedMessage } from '../src/components/diagram-demo-helpers'
 
 afterEach(cleanup)
 
@@ -83,7 +83,9 @@ describe('Instructional Practice Portfolio', () => {
         ['Returns a Suggestion', 'return-suggestion'],
         ['Shows Feedback for Review', 'review'],
       ]) {
-        const arrow = screen.getByRole('button', { name: new RegExp(`^${name}$`) })
+        const arrow = screen.getByRole('link', { name })
+        expect(arrow.getAttribute('target')).toBe(iframe.name)
+        expect(arrow.getAttribute('href')).toBe(inquiryEmbedPath + '#coaching-activity-' + region)
         await user.hover(arrow)
         expect(postMessage).toHaveBeenLastCalledWith({ type: frameMessage, region }, window.location.origin)
         await user.click(arrow)
@@ -91,6 +93,21 @@ describe('Instructional Practice Portfolio', () => {
         expect(arrow.hasAttribute('aria-pressed')).toBe(false)
         expect(postMessage).toHaveBeenLastCalledWith({ type: frameMessage, region: null }, window.location.origin)
       }
+
+      const preview = (region: string, active: boolean, origin = window.location.origin, sender: Window = source) =>
+        fireEvent(window, new MessageEvent('message', { origin, source: sender, data: { type: framePreviewMessage, region, active, input: 'pointer' } }))
+      const related = () => document.querySelector('[data-activity-related]')
+      preview('review', true, 'https://other.example')
+      preview('review', true, window.location.origin, window)
+      preview('unknown', true)
+      expect(related()).toBeNull()
+      preview('review', true)
+      expect(related()?.textContent).toBe('Shows Feedback for Review')
+      preview('request-feedback', true)
+      preview('review', false)
+      expect(related()?.textContent).toBe('Asks for Feedback')
+      preview('request-feedback', false)
+      expect(related()).toBeNull()
 
       fireEvent(window, new MessageEvent('message', { origin: 'https://other.example', source, data: sessionLockedMessage }))
       fireEvent(window, new MessageEvent('message', { origin: window.location.origin, source: window, data: sessionLockedMessage }))

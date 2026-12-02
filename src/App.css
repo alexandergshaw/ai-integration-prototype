@@ -215,7 +215,7 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
 
 @media (max-width: 1099px) {
   .workspace-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .evidence-rail { grid-column: 1 / -1; }
+  .evidence-rail, .coaching-evidence-activity { grid-column: 1 / -1; }
   .rail-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
   .rail-content h2, .rail-content > .eyebrow, .lesson-context, .work-heading, .rail-footnote { grid-column: 1 / -1; }
   .lesson-context { max-width: 440px; }
@@ -250,6 +250,18 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
   background: var(--le-white);
 }
 .workspace--embedded .evidence-rail { padding: 0; }
+.coaching-activity-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  margin: 0 0 6px;
+  color: var(--le-cobalt);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.coaching-activity-link::before { content: '↖' / ''; }
+.coaching-activity-link:focus-visible { outline: 3px solid var(--le-cobalt); outline-offset: 2px; }
 .workspace--embedded .stepper { gap: 4px; padding-block-end: 0; border-block-end: 0; }
 .workspace--embedded .stepper button { padding-inline: 4px; }
 .workspace--embedded .editor-content { padding-block-start: 16px; }
@@ -263,6 +275,10 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
 }
 .workspace--embedded .primary[data-coaching-highlight] { color: var(--le-deep-blue); }
 .workspace--embedded [data-coaching-highlight] {
+  box-shadow: inset 3px 0 0 var(--le-deep-blue);
+  background: var(--surface-teal);
+}
+.workspace--embedded [data-coaching-primary] {
   outline: 3px solid var(--le-deep-blue);
   outline-offset: 3px;
   box-shadow: inset 4px 0 0 var(--le-teal);

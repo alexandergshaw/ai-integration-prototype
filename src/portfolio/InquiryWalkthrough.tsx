@@ -1,31 +1,41 @@
-import { useId } from 'react'
+import { useCallback, useId, useState } from 'react'
 import { DiagramDemo, DiagramDemoFrame } from '../components/DiagramDemo'
-import type { CoachingRegion } from '../features/ai-decision/coaching-regions'
+import type { PreviewInput } from '../components/diagram-demo-helpers'
+import { activityId, arrowId, coachingActivities, isCoachingActivity, type CoachingActivity } from '../features/ai-decision/coaching-regions'
 import { inquiryEmbedPath } from './catalog'
 
 const exchanges = [
-  { label: 'Asks for Feedback', region: 'request-feedback', from: 'Educator', to: 'Coaching Tool' },
-  { label: 'Sends the Draft and Evidence', region: 'approved-context', from: 'Coaching Tool', to: 'AI Integration' },
-  { label: 'Returns a Suggestion', region: 'return-suggestion', from: 'AI Integration', to: 'Coaching Tool' },
-  { label: 'Shows Feedback for Review', region: 'review', from: 'Coaching Tool', to: 'Educator' },
-] satisfies { label: string; region: CoachingRegion; from: string; to: string }[]
+  { region: 'request-feedback', from: 'Educator', to: 'Coaching Tool' },
+  { region: 'approved-context', from: 'Coaching Tool', to: 'AI Integration' },
+  { region: 'return-suggestion', from: 'AI Integration', to: 'Coaching Tool' },
+  { region: 'review', from: 'Coaching Tool', to: 'Educator' },
+] satisfies { region: CoachingActivity; from: string; to: string }[]
 
 export function InquiryWalkthrough({ onSessionLocked }: { onSessionLocked?: () => void }) {
   const frameName = 'coaching-' + useId()
+  const [related, setRelated] = useState<Record<PreviewInput, CoachingActivity | null>>({ pointer: null, focus: null })
+  const previewArrow = useCallback((region: string, input: PreviewInput, active: boolean) => {
+    if (!isCoachingActivity(region)) return
+    setRelated(current => {
+      if (active) return current[input] === region ? current : { ...current, [input]: region }
+      return current[input] === region ? { ...current, [input]: null } : current
+    })
+  }, [])
 
   return <div className="portfolio-live-walkthrough">
-    <DiagramDemo<CoachingRegion> diagramTitle="How Feedback Works"
-      viewTitle="Live Coaching Workspace" headingLevel="h3" interaction="preview"
-      instructions="Hover, tab to, or hold an arrow to find that step in the live workspace."
-      renderDiagram={hotspot => <div className="portfolio-architecture">
+    <DiagramDemo<CoachingActivity> diagramTitle="How Feedback Works"
+      viewTitle="Live Coaching Workspace" headingLevel="h3" interaction="preview" relatedRegion={related.pointer ?? related.focus}
+      instructions="Hover or focus a link to see its match. Follow it to move between the diagram and workspace."
+      renderDiagram={(_hotspot, _pinned, linkHotspot) => <div className="portfolio-architecture">
         <ol className="portfolio-exchanges" aria-label="Feedback Request and Response">
-          {exchanges.map(({ label, region, from, to }) => <li key={region}>
+          {exchanges.map(({ region, from, to }) => <li key={region}>
             <div className="portfolio-participant" data-actor={from}>{from}</div>
-            <button className="portfolio-flow" aria-describedby={frameName + region} {...hotspot(region)}>
+            <a className="portfolio-flow" id={arrowId(frameName, region)} href={`${inquiryEmbedPath}#${activityId(region)}`}
+              target={frameName} aria-describedby={frameName + region} {...linkHotspot(region)}>
               <span className="portfolio-flow-line" aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-            <span hidden id={frameName + region}>{from} to {to}</span>
+              <span>{coachingActivities[region]}</span>
+            </a>
+            <span hidden id={frameName + region}>{from} to {to}. Go to this activity in the live workspace.</span>
           </li>)}
           <li>
             <div className="portfolio-participant" data-actor="Educator">Educator</div>
@@ -40,7 +50,7 @@ export function InquiryWalkthrough({ onSessionLocked }: { onSessionLocked?: () =
           <p>The tool checks the response format and verifies that the cited sources belong to this request. You decide whether the suggestion fits the student work.</p>
         </details>
       </div>}
-      renderView={active => <DiagramDemoFrame name={frameName} src={inquiryEmbedPath} title="Live AI Integrated Coaching Tool"
-        activeRegion={active} onSessionLocked={onSessionLocked} />} />
+      renderView={(active, reveal) => <DiagramDemoFrame name={frameName} src={inquiryEmbedPath} title="Live AI Integrated Coaching Tool"
+        activeRegion={active} reveal={reveal} onSessionLocked={onSessionLocked} onActivityPreview={previewArrow} />} />
   </div>
 }

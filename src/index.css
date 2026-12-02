@@ -71,6 +71,28 @@ button:disabled { opacity: 1; cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--le-cobalt); outline-offset: 3px; }
 p, h1, h2, h3, h4, button, textarea { overflow-wrap: anywhere; }
 button, a, summary { -webkit-tap-highlight-color: transparent; }
+.portfolio-flow > span:last-child, .coaching-activity-link {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 3px;
+  scroll-margin-block: 18px;
+}
+.portfolio-flow[data-diagram-demo-active] > span:last-child,
+.coaching-activity-link[data-activity-preview] {
+  color: var(--le-white);
+  background: var(--le-deep-blue);
+  box-shadow: inset 3px 0 0 var(--le-teal);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+@media (forced-colors: active) {
+  .portfolio-flow[data-diagram-demo-active] > span:last-child,
+  .coaching-activity-link[data-activity-preview], .workspace--embedded [data-coaching-primary] {
+    outline: 2px solid Highlight;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .portfolio-flow > span:last-child, .coaching-activity-link { transition: background-color .14s ease, color .14s ease; }
   button { transition: background-color .15s ease; }
 }
