@@ -28,7 +28,7 @@
   color: var(--diagram-ink);
 }
 
-.diagram-demo__panel > h2:first-child { margin: 0; font-size: var(--text-section, 1.5rem); color: var(--diagram-blue); }
+.diagram-demo__panel > :is(h2, h3):first-child { margin: 0; font-size: var(--text-section, 1.5rem); color: var(--diagram-blue); }
 .diagram-demo__instructions { margin: 8px 0 16px; color: var(--diagram-slate); }
 .diagram-demo__frame { display: block; width: 100%; min-height: 24rem; border: 0; margin-top: 16px; }
 

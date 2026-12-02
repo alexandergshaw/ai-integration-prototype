@@ -18,6 +18,7 @@ export interface PortfolioExample {
   liveDemo?: string
 }
 
+export const coachingToolName = 'AI Integrated Coaching Tool'
 export const inquiryExamplePath = examplePath('inquiry')
 export const inquiryDemoPath = `${inquiryExamplePath}demo/`
 
@@ -25,7 +26,7 @@ export const inquiryDemoPath = `${inquiryExamplePath}demo/`
 export const publishedExamples: readonly PortfolioExample[] = [
   {
     slug: 'inquiry',
-    name: 'Inquiry',
+    name: coachingToolName,
     title: 'From Student Evidence to a PLC Rehearsal',
     summary: 'A fictional Grade 5 example of turning student work into a question for a professional learning community and an activity teachers can rehearse.',
     instructionalQuestion: 'What would help us tell whether students understand why multiplying tenths produces hundredths?',
@@ -42,9 +43,9 @@ export const publishedExamples: readonly PortfolioExample[] = [
     ],
     sources: [
       { title: 'Leading Educators · Value Add of Technology on Teaching', href: 'https://leadingeducators.org/vatt/' },
-      { title: 'Inquiry · Fictional Evidence and Scenarios', href: 'https://github.com/alexandergshaw/ai-integration-prototype/blob/main/shared/evidence.ts' },
+      { title: 'Fictional Evidence and Scenarios', href: 'https://github.com/alexandergshaw/ai-integration-prototype/blob/main/shared/evidence.ts' },
     ],
-    limits: 'The student responses are fictional. The walkthrough illustrates educator choices and session behavior. It provides no evidence of classroom outcomes or instructional effectiveness. Inquiry is an independent prototype without Leading Educators endorsement.',
+    limits: 'The student responses are fictional. The walkthrough illustrates educator choices and session behavior. It provides no evidence of classroom outcomes or instructional effectiveness. This is an independent prototype without Leading Educators endorsement.',
     liveDemo: inquiryDemoPath,
   },
 ]

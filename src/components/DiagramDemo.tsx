@@ -10,11 +10,12 @@ type HotspotProps = Pick<ButtonHTMLAttributes<HTMLButtonElement>,
 type DiagramDemoProps<Region extends string> = {
   diagramTitle: string
   viewTitle: string
-  renderDiagram: (hotspot: (region: Region) => HotspotProps) => ReactNode
+  headingLevel?: 'h2' | 'h3'
+  renderDiagram: (hotspot: (region: Region, targetIds?: string) => HotspotProps, pinnedRegion: Region | null) => ReactNode
   renderView: (activeRegion: Region | null) => ReactNode
 }
 
-export function DiagramDemo<Region extends string>({ diagramTitle, viewTitle, renderDiagram, renderView }: DiagramDemoProps<Region>) {
+export function DiagramDemo<Region extends string>({ diagramTitle, viewTitle, headingLevel: Heading = 'h2', renderDiagram, renderView }: DiagramDemoProps<Region>) {
   const diagramHeadingId = useId()
   const instructionsId = useId()
   const viewHeadingId = useId()
@@ -24,11 +25,11 @@ export function DiagramDemo<Region extends string>({ diagramTitle, viewTitle, re
   const [pinned, setPinned] = useState<Region | null>(null)
   const active = hovered ?? focused ?? pinned
 
-  function hotspot(region: Region): HotspotProps {
+  function hotspot(region: Region, targetIds = viewId): HotspotProps {
     const clearHover = () => setHovered(current => current === region ? null : current)
     return {
       type: 'button',
-      'aria-controls': viewId,
+      'aria-controls': targetIds,
       'aria-pressed': pinned === region,
       'data-diagram-demo-hotspot': region,
       'data-diagram-demo-active': active === region ? '' : undefined,
@@ -55,12 +56,12 @@ export function DiagramDemo<Region extends string>({ diagramTitle, viewTitle, re
   }}>
     <div className="diagram-demo__grid">
       <section className="diagram-demo__panel" aria-labelledby={diagramHeadingId} aria-describedby={instructionsId}>
-        <h2 id={diagramHeadingId}>{diagramTitle}</h2>
+        <Heading id={diagramHeadingId}>{diagramTitle}</Heading>
         <p className="diagram-demo__instructions" id={instructionsId}>Hover or focus a step to see where it appears. Select it to keep the highlight.</p>
-        {renderDiagram(hotspot)}
+        {renderDiagram(hotspot, pinned)}
       </section>
       <section className="diagram-demo__panel" id={viewId} aria-labelledby={viewHeadingId}>
-        <h2 id={viewHeadingId}>{viewTitle}</h2>
+        <Heading id={viewHeadingId}>{viewTitle}</Heading>
         {renderView(active)}
       </section>
     </div>

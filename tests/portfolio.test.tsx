@@ -27,6 +27,7 @@ describe('Instructional Practice Portfolio', () => {
   it('links from the home and work index to the example and preserves direct access to the gated workspace', () => {
     const { rerender } = render(<Portfolio pathname="/" />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects')
+    expect(screen.getByText('AI Integrated Coaching Tool', { exact: true })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Open the Live Demo' }).getAttribute('href')).toBe(inquiryDemoPath)
     expect(screen.getByRole('link', { name: 'Explore the Example' }).getAttribute('href')).toBe('/work/inquiry/')
     expect(screen.getByRole('heading', { name: 'From Student Evidence to a PLC Rehearsal' })).toBeTruthy()
@@ -79,5 +80,35 @@ describe('Instructional Practice Portfolio', () => {
     expect(draft.value).toBe(authored)
     expect(screen.getByRole('status').textContent).toBe('Your interpretation was kept.')
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('maps each architecture node to its walkthrough region and keeps the jump link when focus moves', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Portfolio pathname="/work/inquiry/" />)
+    const highlightedIds = () => Array.from(container.querySelectorAll('[data-diagram-demo-highlight]')).map(target => target.id)
+    const nodes = ['Educator Workspace', 'Educator Review', 'Coaching API', 'AI Integration']
+
+    expect(screen.getByRole('heading', { name: 'System Architecture', level: 3 })).toBeTruthy()
+    for (const name of nodes) {
+      const node = screen.getByRole('button', { name: new RegExp('^' + name) })
+      const ids = node.getAttribute('aria-controls')!.split(' ')
+      await user.hover(node)
+      expect(highlightedIds()).toEqual(ids)
+      await user.click(node)
+      await user.unhover(node)
+      const jump = screen.getByRole('link', { name: 'Go to Selected Section' })
+      jump.focus()
+      expect(jump.getAttribute('href')).toBe('#' + ids[0])
+      expect(highlightedIds()).toEqual(ids)
+      await user.keyboard('{Escape}')
+      expect(highlightedIds()).toEqual([])
+    }
+
+    const draft = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your Interpretation Draft' })
+    await user.type(draft, ' Keep this edit.')
+    const integration = screen.getByRole('button', { name: /^AI Integration/ })
+    await user.click(integration)
+    await user.keyboard('{Escape}')
+    expect(draft.value).toContain('Keep this edit.')
   })
 })
