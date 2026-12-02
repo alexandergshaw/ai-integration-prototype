@@ -21,3 +21,5 @@ type Region = 'review' | 'practice'
 For a framed app, render `DiagramDemoFrame` in the view slot and pass the `activeRegion` to it. In the embedded app, call `useDiagramDemoFrameHighlight` from `diagram-demo-helpers.ts` with the exact parent origin and a type guard for supported region IDs. Use the returned active region to mark targets. Both sites must permit the embedding. An unrelated external page needs its own compatible receiver to respond to the diagram.
 
 The hosted example uses an inline view. For the local Vite example with a frame, open `/diagram-demo.html?view=iframe`.
+
+For an inline walkthrough, pass one target ID or a space-separated list of target IDs as the second argument to `hotspot` when the individual destinations are known. The second argument to `renderDiagram` is the pinned region, which can drive a link to the walkthrough without depending on transient focus or hover. Use `headingLevel="h3"` when the diagram sits inside an existing section.

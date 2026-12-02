@@ -223,32 +223,62 @@
 .portfolio-sources ul { padding-left: 20px; margin-bottom: 0; }
 .portfolio-sources li + li { margin-top: 6px; }
 
-.portfolio-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.portfolio-steps button {
+.portfolio-architecture { display: grid; gap: 10px; }
+.portfolio-architecture-browser {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--le-warm);
+}
+.portfolio-architecture-browser > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.portfolio-architecture button {
   width: 100%;
   min-height: 44px;
-  border: 1px solid var(--line);
+  min-width: 0;
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   background: var(--surface-blue);
   color: var(--le-ink);
   padding: 10px 14px;
   text-align: left;
 }
-.portfolio-steps button strong { display: block; color: var(--le-deep-blue); }
-.portfolio-steps button span { display: block; color: var(--le-slate); font-size: var(--text-small); }
-.portfolio-steps button[aria-pressed='true'] { border-color: var(--le-deep-blue); }
-.portfolio-steps button[data-diagram-demo-active] { background: var(--surface-teal); }
+.portfolio-architecture button strong { display: block; color: var(--le-deep-blue); }
+.portfolio-architecture button span { display: block; color: var(--le-slate); font-size: var(--text-small); }
+.portfolio-architecture button[aria-pressed='true'] { border-color: var(--le-deep-blue); }
+.portfolio-architecture button[data-diagram-demo-active] { background: var(--surface-teal); }
+.portfolio-architecture .portfolio-architecture-external { border-style: dashed; }
+.portfolio-architecture-connection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+  color: var(--le-slate);
+  font-size: var(--text-small);
+}
+.portfolio-architecture-connection b { margin-inline-end: .25em; color: var(--le-deep-blue); }
+.portfolio-architecture .portfolio-text-action { justify-self: start; }
+.portfolio-architecture details, .portfolio-guidance { border-block-start: 1px solid var(--line); padding-block-start: 8px; }
+.portfolio-architecture summary, .portfolio-guidance summary { color: var(--le-deep-blue); font-weight: 600; cursor: pointer; padding-block: 8px; }
+.portfolio-architecture details p { margin: 0; color: var(--le-slate); font-size: var(--text-small); }
 .portfolio-states { display: grid; gap: 9px; margin-top: 12px; }
-.portfolio-state { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-control); padding: 14px; background: var(--le-white); }
-.portfolio-state h3 { margin: 0 0 8px; }
+.portfolio-state { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-control); padding: 14px; background: var(--le-white); scroll-margin-block-start: 12px; }
+.portfolio-state h4 { margin: 0 0 8px; }
 .portfolio-state p, .portfolio-state blockquote { margin: 0; }
 .portfolio-state p + p { margin-top: 7px; }
 .portfolio-state-evidence { display: grid; grid-template-columns: min(72px, 28%) minmax(0, 1fr); gap: 12px; align-items: start; }
 .portfolio-state-evidence p { margin-top: 3px; color: var(--le-slate); font-size: var(--text-small); }
+.portfolio-state-source { color: var(--le-slate); font-size: var(--text-small); }
 .portfolio-state .portfolio-actions { margin-top: 10px; }
+.portfolio-draft { margin-block-start: 10px; border-radius: var(--radius-control); }
 .portfolio-state label { display: block; font-size: var(--text-small); font-weight: 600; margin: 10px 0 4px; }
 .portfolio-state textarea { width: 100%; border: 1px solid var(--control-border); border-radius: 5px; background: var(--le-white); color: var(--le-ink); padding: 8px; resize: vertical; }
 .portfolio-confirmation { color: var(--success-ink); font-size: var(--text-small); }
+.portfolio-guidance { margin-block-start: 12px; }
 .portfolio-agenda { list-style: none; margin: 0; padding: 0; font-size: var(--text-small); }
 .portfolio-agenda li + li { margin-top: 6px; }
 .portfolio-agenda strong { color: var(--le-deep-blue); margin-right: 6px; }

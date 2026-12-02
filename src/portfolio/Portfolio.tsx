@@ -122,8 +122,8 @@ function ExampleDetail({ example }: { example: PortfolioExample }) {
       </dl>
       <section id="walkthrough" className="portfolio-walkthrough" aria-labelledby="walkthrough-title">
         {example.artifact.kind === 'inquiry-walkthrough' ? <>
-          <h2 id="walkthrough-title">Walk Through the Example</h2>
-          <p className="portfolio-section-intro">Read the student response, choose how to interpret it, and see what teachers could rehearse together.</p>
+          <h2 id="walkthrough-title">How the Tool Works</h2>
+          <p className="portfolio-section-intro">Follow the same student response from evidence to feedback, educator review, and rehearsal.</p>
           <InquiryWalkthrough />
         </> : <>
           <h2 id="walkthrough-title">Illustration</h2>
