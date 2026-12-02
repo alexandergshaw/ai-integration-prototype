@@ -3,6 +3,7 @@ name: Inquiry checks
 on:
   push:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
   contents: read
@@ -23,6 +24,9 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Verify feature lease and design decision
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: node scripts/feature-lease.mjs check-pr
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
