@@ -85,7 +85,8 @@ test('only one competing clone can acquire the lease, and its design Markdown mu
     const b = join(root, 'b')
     const fixtureNpm = join(root, 'npm.mjs')
     const eventPath = join(root, 'event.json')
-    const env = { ...process.env, npm_execpath: fixtureNpm, GITHUB_EVENT_PATH: '' }
+    const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !['npm_execpath', 'github_event_path'].includes(key.toLowerCase())))
+    const env = { ...inherited, npm_execpath: fixtureNpm, GITHUB_EVENT_PATH: '' }
     writeFileSync(fixtureNpm, 'console.log(process.argv.slice(2).join(" "))\n')
     git(root, ['init', '--bare', '--initial-branch=main', origin])
     await exec('git', ['clone', url, a])
