@@ -5,3 +5,4 @@ Add a titled PR link here after its CI and Vercel preview verification pass.
 - [#20 Apply Leading Educators branding to Inquiry](https://github.com/alexandergshaw/ai-integration-prototype/pull/20)
 - [#21 Pair architecture diagrams with interactive app demonstrations](https://github.com/alexandergshaw/ai-integration-prototype/pull/21)
 - [#22 Plan an instructional practice portfolio for Leading Educators](https://github.com/alexandergshaw/ai-integration-prototype/pull/22)
+- [#23 Make the portfolio the home for multiple examples](https://github.com/alexandergshaw/ai-integration-prototype/pull/23)

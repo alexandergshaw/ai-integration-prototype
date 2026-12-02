@@ -1,10 +1,27 @@
-# Selected work for Leading Educators conversations
+# Portfolio of instructional practice examples
 
 ## Decision
 
-Build a small work collection around real artifacts that give educators, instructional coaches, and school leaders something concrete to discuss. Start with **Inquiry: From student evidence to a PLC rehearsal**. The opening should answer what someone is deciding, why it matters for instruction, and what they can try. Lead with the work itself, then explain the design and its limits.
+Make the website the home for a growing collection of work about instructional practice. The homepage introduces the collection and helps educators, instructional coaches, and school leaders choose an example relevant to their work. Each example answers what someone is deciding, why it matters for instruction, and what they can explore. **Inquiry: From student evidence to a PLC rehearsal** is one entry in the collection and can be the first one published.
 
-### What each colleague should be able to see
+### Site structure and publishing
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Portfolio home with a short introduction, selected examples, and a link to all work. |
+| `/work/` | Complete collection of published examples. Use the same card layout for each item and add filters only when they help visitors find relevant work. |
+| `/work/{slug}/` | Shareable detail page for one example. Include the instructional question, audience, your contribution, artifacts, sources, and a way back to the collection. |
+| `/work/inquiry/demo/` | Proposed location for the live, access-gated Inquiry workspace. Link to it from the Inquiry detail page. |
+
+Use the existing React, TypeScript, and Vite setup and a typed catalog as the source for cards and detail pages. Give each entry a stable slug, title, instructional question, audience, cover, contribution credit, publication status and permissions, and source and accessibility information. Let an entry include still images, annotated diagrams, or interactive demonstrations. A live demo link is optional. Reuse the same page layout and navigation across entries, and use the diagram-and-demo component where the artifact calls for it. Publish approved work with a concrete instructional purpose.
+
+When the root becomes the portfolio home, give visitors returning through the old root URL a visible **Open Inquiry workspace** link to the gated demo. Keep the demo on the same origin with the existing session and API endpoints. Verify the access gate and session behavior after the move. Check publication permissions for every example and use fictional or separately approved student material.
+
+### Example entry: Inquiry
+
+At `/work/inquiry/`, show **Student evidence**, **Educator judgment**, and **PLC rehearsal** as three visual moments. Use the area model and cropped workspace views to show what the educator is deciding. Pair the diagram with the app view and caption the decision each highlight illustrates. Put technical details, citations, and verification notes below the walkthrough. **Walk through the example** displays approved static states and a built-in guide excerpt on the detail page. **Open the live workspace** opens the protected demo.
+
+#### What each colleague should be able to see in Inquiry
 
 | Colleague | Put this in front of them | Ask during the demo |
 | --- | --- | --- |
@@ -14,20 +31,9 @@ Build a small work collection around real artifacts that give educators, instruc
 
 Use these prompts as hypotheses for the first conversations. Confirm which parts of the work matter to the actual colleagues before adding more material.
 
-### Collection and case study
+Keep Inquiry’s independent prototype status and attribution visible. Label its Grade 5 evidence as fictional and describe observed demo behavior separately from any unmeasured classroom outcome.
 
-- Make `/work/` the presentation entry point and `/work/inquiry/` the first case study. Keep the existing Inquiry URL and access gate working. Use the current React, TypeScript, and Vite structure, the Leading Educators palette and Poppins scale, and the shared diagram component. Add a small typed catalog of approved items so the next illustration can reuse the same layout.
-- Lead the collection with one generously sized figure drawn from the actual Inquiry work. Show the title, teaching decision, and one clear **Explore Inquiry** link. Add further work only when there is a concrete artifact and a reason it belongs. Keep the project cover and case-study URL stable enough to send directly after a conversation.
-- Open the case study with a short overview, project status, and an accurate description of your contribution. Then present **Student evidence**, **Educator judgment**, and **PLC rehearsal** as three visual moments. Put the architecture diagram beside the app view and give each highlight a one-sentence caption that names the decision it illuminates. The case study should make sense with the figures and captions alone. Put technical details, citations, and verification notes below the walkthrough.
-- Offer two paths. **Walk through the example** pairs approved static states with an excerpt from the built-in guide rendered in the case study. It works with a locked session or an unavailable model. **Open the live workspace** opens the existing protected app. Only use fictional student work or separately approved assets in the collection. Confirm who can view it before making it public.
-
-### Visual direction
-
-Use the existing deep blue for titles and primary actions, warm off-white for groupings, white for figures, and teal for the active diagram marker. Use an outline and label as well as color for interaction feedback. Give figures a consistent aspect ratio, border, caption, and ample whitespace. Favor a crisp area-model illustration and cropped workspace states that still read on a projected screen. Keep screenshots focused on the evidence or decision they show. Allow keyboard focus and tap to reveal the same relationship as hover, provide a text equivalent for each complex diagram, and keep motion optional.
-
-Suggested opening copy is **Selected work for instructional practice**. For Inquiry, try **From student evidence to a PLC rehearsal** and use **A fictional Grade 5 walkthrough of how a teacher can examine evidence, refine a planning question, and decide what to bring to the team.** Keep the independent prototype status and attribution visible. Label the evidence as fictional and describe observed demo behavior separately from any unmeasured classroom outcome.
-
-### First live walkthrough
+#### Inquiry walkthrough
 
 1. Open directly to Inquiry and show one fictional student response and the area model. Ask what the evidence supports and what remains unknown.
 2. Open the optional built-in example from guided planning. Name it as a built-in example and show the teacher accepting and editing its suggested draft, or rejecting it and keeping their own interpretation. Confirm the educator's decision separately.
@@ -35,11 +41,15 @@ Suggested opening copy is **Selected work for instructional practice**. For Inqu
 
 Rehearse that path as a 90-second overview. Leave the rest of the meeting for discussion. Keep the static walkthrough ready in the same tab and carry a local copy of the same three states for an offline meeting.
 
+### Visual direction
+
+Use **Selected work for instructional practice** as the portfolio opening. Give covers and figures a consistent aspect ratio, caption, and ample whitespace. Keep the Leading Educators palette and Poppins type scale. Use deep blue for titles and actions, warm off-white for groupings, and teal with an outline or label for active diagram elements. Keep figures readable on a projected screen. Support keyboard focus and tap where hover reveals a relationship, give complex diagrams a text equivalent, and keep motion optional.
+
 ### Build sequence and acceptance
 
-1. **Inventory and edit.** Choose the actual cover image, three captioned states, one example walkthrough, and correct contribution credit. Record title, audience question, supported artifact type, source or owner, publication permission, text equivalent, date, project status, and optional live target for each item. Obtain the approved LE logo if the owner wants it used. The existing text treatment works for the first review.
-2. **Build one complete path.** Implement the collection and one case study with shared components, stable links, and a direct way back to the collection. Reuse the diagram and app demonstration pairing. Make the first version usable with one project and one data file, then add the next approved illustration to confirm reuse.
-3. **Rehearse and refine.** Check 1280 × 720 screen sharing, a narrow phone, 200% zoom, keyboard-only use, reduced motion, and the locked or unavailable-demo path. Confirm that a colleague can find the example from the first work card, describe the teaching decision and who controls it, and replay the story without prior explanation. Ask an instructional coach and a teacher leader or school leader to try it, then revise the first point where they hesitate.
+1. **Define the collection.** Inventory approved artifacts, write collection-wide homepage copy, and define the initial card and detail fields. Prepare the Inquiry cover, captioned states, walkthrough, and contribution credit. Obtain the approved LE logo if the owner wants it used. The existing text treatment works for the first review.
+2. **Build and prove reuse.** Build the landing page, index, and shared detail template. Add Inquiry from the catalog, then use an unpublished test entry of a different kind, such as a static illustration with no live demo. Verify that both produce a card and a direct detail URL using the same template in a test or protected preview. In production, the fixture must be absent from the catalog and unavailable by direct URL. Verify navigation, direct loads and refreshes, and access to the live Inquiry workspace from the old root URL.
+3. **Rehearse and refine.** Check 1280 × 720 screen sharing, a narrow phone, 200% zoom, keyboard-only use, reduced motion, and the locked or unavailable-demo path. Confirm that a colleague can find a relevant example, open and share it directly, return to the collection, and describe the teaching decision it illustrates. Ask an instructional coach and a teacher leader or school leader to try it, then revise the first point where they hesitate.
 
 ## Research and rationale
 
@@ -47,3 +57,4 @@ Rehearse that path as a 90-second overview. Leave the rest of the meeting for di
 - Borrow the case-study structure from Nielsen Norman Group's research with UX hiring professionals. Its findings support making the problem, role, constraints, and iteration easy to scan. Applying that structure to collaboration demos is a proposed adaptation to test with LE colleagues. [NN/g portfolio research](https://www.nngroup.com/articles/ux-design-portfolios/)
 - Tie each visual to one takeaway and let the audience actively examine the relationship between diagram and workspace. The Pudding's visual-storytelling guidance pairs individual takeaways with a visual, and Bret Victor's examples show how interaction can make a system concrete. [The Pudding on visual storytelling](https://pudding.cool/process/how-to-make-dope-shit-part-3/) · [Explorable Explanations](https://worrydream.com/ExplorableExplanations/)
 - Use realistic interaction for the moments that benefit from it and keep a simpler equivalent for discussion. Provide a text explanation that preserves what a diagram communicates. [GOV.UK Service Manual on prototypes](https://www.gov.uk/service-manual/design/making-prototypes) · [W3C guidance on complex images](https://www.w3.org/WAI/tutorials/images/complex/)
+- Keep navigation predictable as the collection grows and test that individual examples load directly under the same site. [W3C guidance on consistent navigation](https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html) · [Vite multi-page build guide](https://vite.dev/guide/build.html#multi-page-app)
