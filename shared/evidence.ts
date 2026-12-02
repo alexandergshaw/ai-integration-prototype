@@ -1,5 +1,11 @@
 export const learningGoal = 'Explain 0.3 × 0.4 = 0.12 as three tenths of four tenths: 12 overlapping hundredths on a 10 × 10 area model.'
 
+export const proceduralResponse = {
+  id: 'work-C', date: '2026-10-28', scope: 'One illustrative response · October cool-down',
+  visibility: 'demo', title: 'C · Procedural Explanation',
+  text: 'I moved the decimal two places to get 0.12.',
+} as const
+
 export const evidence = [
   {
     id: 'assessment-2026-10-28', date: '2026-10-28',
@@ -17,11 +23,7 @@ export const evidence = [
     visibility: 'demo', title: 'B · Place-Value Error',
     text: 'Three times four is twelve, so 0.3 × 0.4 is 1.2.',
   },
-  {
-    id: 'work-C', date: '2026-10-28', scope: 'One illustrative response · October cool-down',
-    visibility: 'demo', title: 'C · Procedural Explanation',
-    text: 'I moved the decimal two places to get 0.12.',
-  },
+  proceduralResponse,
 ] as const
 
 export const sourceIds = evidence.map((source) => source.id)
