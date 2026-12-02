@@ -1,6 +1,7 @@
 import type { ServerResponse } from 'node:http'
 import { z } from 'zod'
 import { authenticated, configuration, setSession, validCode } from '../server/session.ts'
+import { googleConfiguration } from '../server/google-sign-in.ts'
 import { failure, headers, HttpError, json, readJson, sameOrigin } from '../server/http.ts'
 import type { Request } from '../server/http.ts'
 
@@ -15,7 +16,10 @@ export default async function session(req: Request, res: ServerResponse) {
     }
     configuration()
     if (req.method === 'GET') {
-      json(res, 200, { authenticated: authenticated(req) })
+      json(res, 200, {
+        authenticated: authenticated(req),
+        ...(googleConfiguration(req) ? { googleSignIn: true } : {}),
+      })
       return
     }
     sameOrigin(req)

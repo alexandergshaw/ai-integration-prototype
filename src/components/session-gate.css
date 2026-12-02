@@ -24,7 +24,23 @@
 .session-card h1 { margin: 0 0 12px; }
 .session-card > p { margin: 0; color: var(--le-slate); }
 .session-card > .session-brand { margin-bottom: 16px; color: var(--le-deep-blue); font-weight: 700; }
+.session-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 24px;
+  border-radius: 24px;
+}
+.session-google img { display: block; max-width: 100%; height: auto; }
+.session-google:hover { background: var(--le-warm); }
+.session-guest { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; }
+.session-guest summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--le-deep-blue); font-weight: 600; }
+.session-guest summary:hover { text-decoration: underline; }
+.session-card > .session-google-error { margin-top: 16px; color: var(--error-ink); }
 .session-card form { display: grid; gap: 12px; margin-top: 24px; }
+.session-guest form { margin-top: 12px; }
 .session-card label { font-weight: 600; }
 .session-password { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .session-password input { min-width: 0; padding: 10px; border: 1px solid var(--control-border); border-radius: 6px; }

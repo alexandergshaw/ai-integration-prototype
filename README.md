@@ -1,6 +1,6 @@
 # Instructional practice portfolio
 
-Sign in with the demo access code to open **Projects** at `/`. All published work is listed at `/work/`, and Inquiry has a walkthrough at `/work/inquiry/` and a live prototype at `/work/inquiry/demo/`. Example links retain their destination through sign-in. Add approved examples to `src/portfolio/catalog.ts` to give them a card and a shareable page. Keep unpublished artifacts outside this browser-visible catalog.
+Open **Projects** at `/` using an invited Google account or the demo access code. All published work is listed at `/work/`, and Inquiry has a walkthrough at `/work/inquiry/` and a live prototype at `/work/inquiry/demo/`. Example links retain their destination through sign-in. Add approved examples to `src/portfolio/catalog.ts` to give them a card and a shareable page. Keep unpublished artifacts outside this browser-visible catalog.
 
 ## Inquiry prototype
 
@@ -49,6 +49,22 @@ All local guidance and examples ship in the initial workspace bundle, without ex
 8. After changing runtime variables, redeploy using the Vercel dashboard. A deployment without the required session secrets fails closed; without an API key it can unlock but cannot generate suggestions.
 
 **Secrets are separate:** Copilot agent secrets support cloud development; GitHub Actions secrets support CI; local `.env` files supply local Vite development; Vercel Environment Variables supply the deployed API's runtime. Adding a secret to one does not configure the others. This CI needs no model credentials. `GEMINI_API_KEY` is canonical; a nonblank `Gemini_LLM_API_Key` is accepted only when the canonical value is blank or absent.
+
+### Enable Google sign-in
+
+Create a Web application OAuth client in Google Cloud and register the exact callback for each environment. Use a stable Vercel branch URL for preview and the public application domain for production. The callback path is `/api/google-sign-in`. For local Vite development the default callback is `http://localhost:5173/api/google-sign-in`.
+
+Set these server-side Vercel variables for each applicable environment and redeploy. Keep `DEMO_ACCESS_CODE` and `SESSION_SECRET` configured.
+
+| Variable | Value |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` | OAuth web client ID |
+| `GOOGLE_CLIENT_SECRET` | OAuth web client secret |
+| `GOOGLE_REDIRECT_URI` | The full callback URL registered in Google Cloud |
+| `GOOGLE_ALLOWED_EMAILS` | Comma-separated Gmail or Google Workspace addresses |
+| `GOOGLE_ALLOWED_DOMAINS` | Comma-separated Google Workspace hosted domains |
+
+Set at least one audience variable. An approved address or verified hosted-domain match grants access. If Google Cloud restricts the client to test users, add the invited accounts there too. On hosts other than the registered callback host, visitors can still use the demo access code. [Google OpenID Connect setup](https://developers.google.com/identity/openid-connect/openid-connect)
 
 ### Troubleshooting Gemini
 
