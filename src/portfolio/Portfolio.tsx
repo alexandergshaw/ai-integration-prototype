@@ -89,7 +89,7 @@ function PortfolioFrame({ page, children, onSignOut }: { page: 'home' | 'index' 
   </>
 }
 
-function ExampleDetail({ example, onSessionLocked }: { example: PortfolioExample; onSessionLocked?: () => void }) {
+function ExampleDetail({ example }: { example: PortfolioExample }) {
   const isInquiry = example.artifact.kind === 'inquiry-walkthrough'
   return <>
     <div className="portfolio-band">
@@ -126,7 +126,7 @@ function ExampleDetail({ example, onSessionLocked }: { example: PortfolioExample
             ))}
           </div>
           <p className="portfolio-evidence-question">Both students got 0.12. What would you ask next to understand their reasoning?</p>
-          <InquiryWalkthrough onSessionLocked={onSessionLocked} />
+          <InquiryWalkthrough />
         </> : <>
           <h2 id="walkthrough-title">Illustration</h2>
           <figure className="portfolio-artifact"><img src={example.artifact.src} alt={example.artifact.alt} /><figcaption>{example.artifact.caption}</figcaption></figure>
@@ -148,7 +148,7 @@ function ExampleDetail({ example, onSessionLocked }: { example: PortfolioExample
 export function Portfolio({ pathname, examples = publishedExamples, onSignOut }: { pathname: string; examples?: readonly PortfolioExample[]; onSignOut?: () => void }) {
   const route = resolvePortfolioPage(pathname, examples)
 
-  if (route.page === 'example') return <PortfolioFrame page="example" onSignOut={onSignOut}><ExampleDetail example={route.example} onSessionLocked={onSignOut} /></PortfolioFrame>
+  if (route.page === 'example') return <PortfolioFrame page="example" onSignOut={onSignOut}><ExampleDetail example={route.example} /></PortfolioFrame>
   if (route.page === 'missing') return <PortfolioFrame page="missing" onSignOut={onSignOut}><div className="portfolio-wrap portfolio-index"><h1>Example Unavailable</h1><a href="/work/">Browse All Work</a></div></PortfolioFrame>
   if (route.page === 'index') return <PortfolioFrame page="index" onSignOut={onSignOut}>
     <div className="portfolio-band"><header className="portfolio-wrap portfolio-index"><h1>All Work</h1><p className="portfolio-lead">Browse examples by the instructional questions they explore.</p></header></div>

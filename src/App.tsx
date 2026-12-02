@@ -1,4 +1,5 @@
 import { useEffect, useId, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { coachingFields, coachingSteps, coachingTasks } from './features/ai-decision/steps'
 import { evidence, learningGoal, proceduralResponse, sourceIds } from '../shared/evidence'
 import { demoScenario, matchesExampleScenario, validateSuggestion } from '../shared/demoExamples'
 import { coachResponseSchema, type CoachAction, type Suggestion } from '../shared/schemas'
@@ -413,19 +414,19 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null,
         <p>Fictional Grade 5 Data</p>
       </header>
       <nav className="stepper" aria-label="Coaching Steps">{[
-        { name: 'Challenge', prerequisite: undefined },
-        { name: 'Refine', prerequisite: interpretationPrerequisite },
-        { name: 'Rehearse', prerequisite: rehearsalPrerequisite },
+        { name: coachingSteps[0], prerequisite: undefined },
+        { name: coachingSteps[1], prerequisite: interpretationPrerequisite },
+        { name: coachingSteps[2], prerequisite: rehearsalPrerequisite },
       ].map(({ name, prerequisite }, index) =>
         <button key={name} aria-current={state.step === index + 1 ? 'step' : undefined}
           title={prerequisite} disabled={!!prerequisite}
           onClick={() => navigate((index + 1) as 1 | 2 | 3)}><span>{index + 1}</span>{name}</button>)}</nav>
       <section className="editor-content" aria-labelledby="current-task">
-        <h2 id="current-task">{state.step === 1 ? 'Interpret the Evidence' : state.step === 2 ? 'Draft an Inquiry' : 'Plan a 15-Minute Rehearsal'}</h2>
+        <h2 id="current-task">{coachingTasks[state.step - 1]}</h2>
         <EvidenceRail highlighted={highlight('workspace', 'approved-context') !== undefined} activity={activity('approved-context')} />
         {state.step === 1 && <>
           {reviewDraft && activity('review')}
-          <div className="label-with-tip"><label htmlFor="interpretation">Your Interpretation</label>
+          <div className="label-with-tip"><label htmlFor="interpretation">{coachingFields[0]}</label>
             <InfoTip label="About Your Interpretation">
               Your explanation of what the student evidence may suggest. You can revise it at any time.
             </InfoTip></div>
@@ -439,7 +440,7 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null,
         {state.step === 2 && <>
           <div className="confirmed-inquiry" data-coaching-highlight={highlight('approved-context')}><strong>Confirmed Interpretation</strong><p>{state.confirmedInterpretation}</p></div>
           {reviewDraft && activity('review')}
-          <div className="label-with-tip"><label htmlFor="inquiry">Your PLC Question</label>
+          <div className="label-with-tip"><label htmlFor="inquiry">{coachingFields[1]}</label>
             <InfoTip label="About Your PLC Question">
               The question your team will investigate. Only your separate confirmation makes it authoritative.
             </InfoTip></div>
@@ -453,7 +454,7 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null,
         {state.step === 3 && <>
           <div className="confirmed-inquiry" data-coaching-highlight={highlight('approved-context')}><strong>Confirmed PLC Question</strong><p>{state.confirmedInquiry}</p></div>
           {reviewDraft && activity('review')}
-          <div className="field-heading"><label htmlFor="activity">Activity Preview</label><span className="status-label">
+          <div className="field-heading"><label htmlFor="activity">{coachingFields[2]}</label><span className="status-label">
             {state.activityNeedsReview ? 'Needs Review' : state.confirmedActivity ? 'Educator Confirmed' : 'Your Draft / Needs Confirmation'}</span></div>
           <textarea id="activity" ref={targetRef('activity')} maxLength={12000} rows={8} value={state.activityDraft}
             data-coaching-primary={highlight(reviewDraft ? 'review' : undefined)}

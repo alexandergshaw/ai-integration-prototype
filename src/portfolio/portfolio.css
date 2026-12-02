@@ -299,12 +299,6 @@
 .portfolio-live-walkthrough .diagram-demo__panel:first-child { background: var(--le-warm); border-block-end: 1px solid var(--line); }
 .portfolio-live-walkthrough .diagram-demo__panel:last-child { padding: 0; }
 .portfolio-live-walkthrough .diagram-demo__panel:last-child > h3 { padding: 16px clamp(16px, 3vw, 24px); }
-.portfolio-live-walkthrough .diagram-demo__frame {
-  height: clamp(32rem, 78svh, 54rem);
-  margin-block-start: 0;
-  border-block-start: 1px solid var(--line);
-  background: var(--le-warm);
-}
 @container (min-width: 54rem) {
   .portfolio-live-walkthrough .diagram-demo__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); }
   .portfolio-live-walkthrough .diagram-demo__panel:first-child { border-block-end: 0; border-inline-end: 1px solid var(--line); }

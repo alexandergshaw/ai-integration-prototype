@@ -1,0 +1,46 @@
+.coaching-player { padding: 0 clamp(16px, 3vw, 24px) 12px; }
+.playback-bar, .playback-seek { display: flex; align-items: center; gap: 8px; }
+.playback-bar { flex-wrap: wrap; }
+.playback-bar button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--le-white); color: var(--le-deep-blue); font-weight: 600; }
+.playback-bar .playback-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 6.5rem; background: var(--le-deep-blue); border-color: var(--le-deep-blue); color: var(--le-white); }
+.playback-bar .playback-toggle:hover { background: var(--primary-hover); }
+.playback-position { margin-inline-start: auto; color: var(--le-slate); font-size: var(--text-small); }
+.playback-seek { gap: 2px; }
+.playback-seek button { min-width: 44px; font-size: var(--text-section); line-height: 1; }
+.playback-seek button[aria-disabled="true"] { border-color: var(--line); color: var(--le-slate); cursor: default; }
+.playback-seek button[aria-disabled="false"]:hover { background: var(--surface-blue); }
+.playback-track { display: flex; gap: 3px; margin-top: 12px; }
+.playback-track span { flex: 1; height: 3px; background: var(--line); }
+.playback-track [data-visited] { background: var(--le-deep-blue); }
+.playback-scene { scroll-margin-block-start: 1rem; }
+.playback-caption { min-height: 3em; margin: 16px 0; color: var(--le-ink); }
+.playback-screen { border: 1px solid var(--line); border-radius: var(--radius-control); padding: clamp(12px, 2vw, 20px); }
+.playback-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 0; margin: 0 0 12px; border-bottom: 1px solid var(--line); color: var(--le-slate); }
+.playback-steps li { padding: 4px 0; font-size: var(--text-body); }
+.playback-steps [aria-current] { border-block-end: 3px solid var(--le-deep-blue); font-weight: 600; color: var(--le-deep-blue); }
+.playback-screen h4 { margin: 0 0 12px; font-size: var(--text-section); }
+.playback-evidence, .playback-feedback { padding: 9px 12px; border-inline-start: 3px solid var(--le-teal); background: var(--le-warm); }
+.playback-evidence p, .playback-feedback p { margin: 2px 0 0; }
+.playback-evidence strong, .playback-field strong, .playback-feedback strong { color: var(--le-deep-blue); }
+.playback-field, .playback-feedback { margin-block-start: 12px; }
+.playback-value { min-height: 4.5em; margin: 4px 0 0; padding: 9px 12px; border: 1px solid var(--control-border); border-radius: 6px; white-space: pre-line; }
+.playback-value[data-writing] > [aria-hidden]::after { content: ''; display: inline-block; width: 2px; height: 1em; vertical-align: -.15em; background: var(--le-deep-blue); }
+.playback-feedback { background: var(--surface-blue); }
+.playback-feedback small { color: var(--le-slate); }
+.playback-action, .playback-confirmed { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: var(--radius-control); background: var(--le-deep-blue); color: var(--le-white); font-size: var(--text-body); font-weight: 600; }
+.playback-action[data-secondary], .playback-alternative { background: var(--le-white); color: var(--le-deep-blue); border: 1px solid var(--control-border); }
+.playback-alternative { display: inline-block; margin: 8px 0 0 8px; padding: 6px 12px; border-radius: var(--radius-control); font-weight: 600; }
+.playback-action[data-activating] { background: var(--primary-hover); color: var(--le-white); outline: 2px solid var(--le-teal); outline-offset: 2px; }
+.playback-confirmed { background: var(--surface-teal); color: var(--success-ink); }
+.playback-screen [data-cue] { outline: 2px solid var(--le-deep-blue); outline-offset: 2px; box-shadow: inset 4px 0 var(--le-teal); }
+.playback-back { display: inline-block; padding-block: 8px; font-size: var(--text-small); }
+.playback-transcript { border-top: 1px solid var(--line); margin-top: 12px; }
+.playback-transcript summary { padding-block: 10px; color: var(--le-deep-blue); font-size: var(--text-small); font-weight: 600; cursor: pointer; }
+.playback-transcript ol { padding-inline-start: 24px; }
+.playback-transcript li + li { margin-top: 10px; }
+.playback-transcript p { margin: 3px 0 0; white-space: pre-line; }
+.playback-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .playback-track [data-visited] { background: Highlight; forced-color-adjust: none; }
+  .playback-screen [data-cue] { outline-color: Highlight; }
+}

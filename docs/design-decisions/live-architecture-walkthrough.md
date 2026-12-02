@@ -2,6 +2,10 @@
 
 ## Decision
 
+The current case-study player is described under **Watch-Only Coaching Example**. The earlier interactive design below documents the existing live workspace and the sequence of changes to this PR.
+
+### Earlier Interactive Walkthrough
+
 Put the real coaching workspace beside the architecture in a same-origin frame. Build the frame HTML from the same Vite entry as the full workspace, so both use the same React components, draft and review workflows, signed session, and authenticated coaching API. Keep the full workspace link. Actual AI requests continue to start only when a visitor asks for feedback.
 
 Open the walkthrough with fictional Grade 5 work A and C from the same fixtures used by the workspace. Ask what a teacher would ask next after seeing two different explanations of 0.12. Draw one continuous vertical sequence: Educator, Coaching Tool, AI Integration, Coaching Tool, Educator. Repeat the tool and educator where they receive the reply. Place a downward, borderless action arrow immediately between each sender and recipient. This replaces a three-column sequence diagram that required viewers to trace across lanes. Keep both ends of every handoff visible in normal reading order. Use the larger pane for the real workspace. Show who owns the decision and explain that accepting copies a suggestion into the editable draft, while confirmation is separate. Keep the service boundary, input checks, and limits of citation validation in one expandable data explanation.
@@ -14,7 +18,16 @@ Give each of the four handoffs an exact matching action label in the embedded wo
 
 Simplify the shared coaching workspace around one editable task per step. Use the same single-column reading order in the embedded and full-page app. Put the current draft first, keep the previous confirmed input available as context, and let educators return to earlier steps to revise it. Put optional AI and guided support beside the draft workflow, render feedback inline, and make continuing with the educator’s own work the primary action. Keep sources, uncertainty, errors, and pending decisions visible when relevant. Use compact disclosures for the full evidence and decision history. Keep each of the four linked activities reachable even before a suggestion exists.
 
+### Watch-Only Coaching Example
+
+On the case study, replace the interactive frame with an inline, silent, scripted demonstration of one educator using the three-step coaching workflow. Keep the standalone workspace available through its existing link. Show the student quotation, a progressively filled interpretation, the four exchanges around a prepared suggestion, the educator’s revision, the inquiry, and the confirmed 15-minute rehearsal. The displayed fields and app actions are ordinary text. Only playback and diagram navigation are interactive. Autoplay runs once when the player is visible. Pause holds the exact text, Previous and Next show complete scenes, and Replay starts again. Respect reduced motion on load and on preference changes. Keep automatic updates quiet for screen readers and never move focus or scroll the page during playback. Hovering or focusing a diagram exchange temporarily shows its matching moment; following an arrow opens that moment for inspection. A played exchange and a manually inspected one must never compete for attention.
+
 ## Research and rationale
+
+- Van der Meij and van der Meij connect effective software demonstrations to recognizable interfaces, meaningful tasks, and showing actions with their consequences. Use the actual app’s phase names, labels and evidence to tell one continuous coaching story. A brief written caption beside the relevant action suits a silent presentation in a meeting. The choice of captions is our adaptation. [Eight Guidelines for the Design of Instructional Videos for Software Training](https://tecfa.unige.ch/tecfa/teaching/BSEP/articles/vanDerMeij2013.pdf)
+- Evidence about pacing varies by task. Biard and colleagues found benefits from segmented clinical demonstrations. Garrett’s Excel experiments found no transfer advantage from imposed pauses when people could pause and rewind. Group this example by educator decisions, allow short reading holds, and put pause and previous/next within reach. The timings are design choices to check with educators. [Biard, Cojean and Jamet](https://www.sciencedirect.com/science/article/pii/S0747563217306829) · [Garrett](https://doi.org/10.1111/bjet.13000)
+- W3C guidance calls for control over automatic movement and changing information. Its carousel pattern also describes retaining keyboard focus and limiting automatic announcements. Provide a persistent playback control, a static initial frame for reduced motion, fully readable manual steps and a final frame that holds. Suspend time offscreen and in background tabs so a viewer sees the beginning. [WCAG 2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) · [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
+
 
 - Give each coaching step one question and a single editable answer. Keep additional evidence and historical decisions available on demand. Essential instructions, blocking states and actual responses belong in the main flow. [GOV.UK question pages](https://design-system.service.gov.uk/patterns/question-pages/) · [GOV.UK details component](https://design-system.service.gov.uk/components/details/)
 
@@ -32,6 +45,8 @@ Simplify the shared coaching workspace around one editable task per step. Use th
 - Set a narrow framing policy on the dedicated URL and validate the source window and exact origin used by the diagram and frame. [MDN frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors) · [MDN postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) · [Vercel static routing headers](https://vercel.com/docs/project-configuration/vercel-json#headers)
 
 ## Verification
+
+For the watch-only version, verify every scene through final confirmation on the protected preview, zero editable controls and coaching requests, full and reduced motion, manual navigation, focus stability, inspection, pause during typing, background and offscreen timing, mobile reflow and the separate live workspace. The following verification notes also cover earlier iterations.
 
 Clean main at `b3fb79b` passed typecheck, lint, all 202 tests, and the build. Verify the protected iframe, standalone workspace, API request path, and provider response with fictional data. Check each arrow with mouse, keyboard, and touch, including release and exit without a pinned state. Check the lock flow, reduced motion, visual contrast, and layout on desktop, mobile, and at 200% zoom.
 

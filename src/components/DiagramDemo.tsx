@@ -16,6 +16,8 @@ type DiagramDemoProps<Region extends string> = {
   instructions?: string
   headingLevel?: 'h2' | 'h3'
   interaction?: 'select' | 'preview'
+  playbackRegion?: Region | null
+  onPreviewChange?: (region: Region | null) => void
   relatedRegion?: Region | null
   renderDiagram: (hotspot: (region: Region, targetIds?: string) => HotspotProps, pinnedRegion: Region | null,
     linkHotspot: (region: Region) => PreviewProps) => ReactNode
@@ -23,7 +25,7 @@ type DiagramDemoProps<Region extends string> = {
 }
 
 export function DiagramDemo<Region extends string>({
-  diagramTitle, viewTitle, instructions, headingLevel: Heading = 'h2', interaction = 'select', relatedRegion, renderDiagram, renderView,
+  diagramTitle, viewTitle, instructions, headingLevel: Heading = 'h2', interaction = 'select', relatedRegion, playbackRegion, onPreviewChange, renderDiagram, renderView,
 }: DiagramDemoProps<Region>) {
   const diagramHeadingId = useId()
   const instructionsId = useId()
@@ -37,12 +39,14 @@ export function DiagramDemo<Region extends string>({
   const fromActivity = hovered === null && relatedRegion != null
   const active = hovered ?? relatedRegion ?? focused ?? (previewOnly ? null : pinned)
 
+  useEffect(() => { onPreviewChange?.(active) }, [active, onPreviewChange])
+
   function preview(region: Region, targetIds = viewId): PreviewProps {
     const clearHover = () => setHovered(current => current === region ? null : current)
     return {
       'aria-controls': targetIds,
       'data-diagram-demo-hotspot': region,
-      'data-diagram-demo-active': active === region ? '' : undefined,
+      'data-diagram-demo-active': (active ?? playbackRegion) === region ? '' : undefined,
       'data-activity-related': fromActivity && active === region ? '' : undefined,
       onPointerEnter: event => { if (event.pointerType !== 'touch') setHovered(region) },
       onPointerLeave: clearHover,
