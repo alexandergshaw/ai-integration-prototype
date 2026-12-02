@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 export const frameMessage = 'inquiry:diagram-demo:highlight'
 export const readyMessage = 'inquiry:diagram-demo:ready'
+export const sessionLockedMessage = 'inquiry:diagram-demo:session-locked'
 
 export function diagramDemoTarget<Region extends string>(region: Region, active: Region | null) {
   return { 'data-diagram-demo-target': region, 'data-diagram-demo-highlight': active === region ? '' : undefined }

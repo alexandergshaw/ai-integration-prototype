@@ -5,6 +5,7 @@
 .text-button { background: transparent; border: 0; padding: 8px 0; color: var(--le-deep-blue); font-size: var(--text-body); font-weight: 600; }
 .text-button:hover { color: var(--le-deep-blue); text-decoration: underline; }
 .workspace { max-width: 1440px; margin: auto; padding: 28px clamp(16px, 4vw, 48px) 36px; }
+.workspace [data-coaching-highlight] { outline: 3px solid var(--le-deep-blue); outline-offset: 3px; }
 .workspace-heading { margin-bottom: 28px; }
 h1 { margin: 0 0 10px; letter-spacing: -.025em; }
 .workspace-heading > p { color: var(--le-slate); margin: 0; font-size: var(--text-body); line-height: 1.5; }

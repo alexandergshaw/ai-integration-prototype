@@ -21,6 +21,7 @@ export interface PortfolioExample {
 export const coachingToolName = 'AI Integrated Coaching Tool'
 export const inquiryExamplePath = examplePath('inquiry')
 export const inquiryDemoPath = `${inquiryExamplePath}demo/`
+export const inquiryEmbedPath = `${inquiryExamplePath}embedded.html`
 
 // This registry ships to browsers. Keep unapproved artifacts outside it.
 export const publishedExamples: readonly PortfolioExample[] = [

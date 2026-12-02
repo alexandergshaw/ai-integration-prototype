@@ -1,9 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Portfolio } from '../src/portfolio/Portfolio'
-import { inquiryDemoPath, publishedExamples, resolvePortfolioPage } from '../src/portfolio/catalog'
+import { inquiryDemoPath, inquiryEmbedPath, publishedExamples, resolvePortfolioPage } from '../src/portfolio/catalog'
 import type { PortfolioExample } from '../src/portfolio/catalog'
+import { frameMessage, sessionLockedMessage } from '../src/components/diagram-demo-helpers'
 
 afterEach(cleanup)
 
@@ -59,56 +60,39 @@ describe('Instructional Practice Portfolio', () => {
     expect(screen.queryByRole('link', { name: illustration.title })).toBeNull()
   })
 
-  it('lets visitors use, edit, confirm, and restore a sample interpretation without calling the model', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch')
+  it('embeds the shared workspace and sends each architecture arrow to that frame', async () => {
     const user = userEvent.setup()
-    render(<Portfolio pathname="/work/inquiry/" />)
-    const draft = screen.getByRole<HTMLInputElement>('textbox', { name: 'Your Interpretation Draft' })
-    await user.clear(draft)
-    await user.type(draft, 'My evidence is the labeled grid.')
-    const authored = draft.value
-    const keep = screen.getByRole('button', { name: 'Keep My Interpretation' })
-    await user.click(keep)
-    expect(draft.value).toBe(authored)
-    await user.click(screen.getByRole('button', { name: 'Use as Draft' }))
-    expect(draft.value).not.toBe(authored)
-    expect(screen.getByRole('status').textContent).toBe('')
-    await user.type(draft, ' Ask for a drawing.')
-    await user.click(screen.getByRole('button', { name: 'Confirm Interpretation' }))
-    expect(screen.getByRole('status').textContent).toMatch(/confirmed/)
-    await user.click(keep)
-    expect(draft.value).toBe(authored)
-    expect(screen.getByRole('status').textContent).toBe('Your interpretation was kept.')
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it('maps each architecture node to its walkthrough region and keeps the jump link when focus moves', async () => {
-    const user = userEvent.setup()
-    const { container } = render(<Portfolio pathname="/work/inquiry/" />)
-    const highlightedIds = () => Array.from(container.querySelectorAll('[data-diagram-demo-highlight]')).map(target => target.id)
-    const nodes = ['Educator Workspace', 'Educator Review', 'Coaching API', 'AI Integration']
-
+    const onSignOut = vi.fn()
+    render(<Portfolio pathname="/work/inquiry/" onSignOut={onSignOut} />)
+    const iframe = screen.getByTitle<HTMLIFrameElement>('Live AI Integrated Coaching Tool')
+    expect(iframe.getAttribute('src')).toBe(inquiryEmbedPath)
     expect(screen.getByRole('heading', { name: 'System Architecture', level: 3 })).toBeTruthy()
-    for (const name of nodes) {
-      const node = screen.getByRole('button', { name: new RegExp('^' + name) })
-      const ids = node.getAttribute('aria-controls')!.split(' ')
-      await user.hover(node)
-      expect(highlightedIds()).toEqual(ids)
-      await user.click(node)
-      await user.unhover(node)
-      const jump = screen.getByRole('link', { name: 'Go to Selected Section' })
-      jump.focus()
-      expect(jump.getAttribute('href')).toBe('#' + ids[0])
-      expect(highlightedIds()).toEqual(ids)
-      await user.keyboard('{Escape}')
-      expect(highlightedIds()).toEqual([])
-    }
+    const source = iframe.contentWindow!
+    const postMessage = vi.spyOn(source, 'postMessage')
+    try {
+      for (const [name, region] of [
+        ['Request Feedback', 'request-feedback'],
+        ['Return Checked Suggestion', 'checked-suggestion'],
+        ['Send Approved Context', 'approved-context'],
+        ['Return Suggestion', 'return-suggestion'],
+      ]) {
+        const arrow = screen.getByRole('button', { name: new RegExp(`^${name}$`) })
+        await user.hover(arrow)
+        expect(postMessage).toHaveBeenLastCalledWith({ type: frameMessage, region }, window.location.origin)
+        await user.click(arrow)
+        await user.unhover(arrow)
+        expect(arrow.getAttribute('aria-pressed')).toBe('true')
+        await user.keyboard('{Escape}')
+        expect(postMessage).toHaveBeenLastCalledWith({ type: frameMessage, region: null }, window.location.origin)
+      }
 
-    const draft = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your Interpretation Draft' })
-    await user.type(draft, ' Keep this edit.')
-    const integration = screen.getByRole('button', { name: /^AI Integration/ })
-    await user.click(integration)
-    await user.keyboard('{Escape}')
-    expect(draft.value).toContain('Keep this edit.')
+      fireEvent(window, new MessageEvent('message', { origin: 'https://other.example', source, data: sessionLockedMessage }))
+      fireEvent(window, new MessageEvent('message', { origin: window.location.origin, source: window, data: sessionLockedMessage }))
+      expect(onSignOut).not.toHaveBeenCalled()
+      fireEvent(window, new MessageEvent('message', { origin: window.location.origin, source, data: sessionLockedMessage }))
+      expect(onSignOut).toHaveBeenCalledOnce()
+    } finally {
+      postMessage.mockRestore()
+    }
   })
 })

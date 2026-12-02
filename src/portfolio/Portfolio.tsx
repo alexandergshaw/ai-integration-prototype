@@ -89,7 +89,7 @@ function PortfolioFrame({ page, children, onSignOut }: { page: 'home' | 'index' 
   </>
 }
 
-function ExampleDetail({ example }: { example: PortfolioExample }) {
+function ExampleDetail({ example, onSessionLocked }: { example: PortfolioExample; onSessionLocked?: () => void }) {
   const isInquiry = example.artifact.kind === 'inquiry-walkthrough'
   return <>
     <div className="portfolio-band">
@@ -123,8 +123,8 @@ function ExampleDetail({ example }: { example: PortfolioExample }) {
       <section id="walkthrough" className="portfolio-walkthrough" aria-labelledby="walkthrough-title">
         {example.artifact.kind === 'inquiry-walkthrough' ? <>
           <h2 id="walkthrough-title">How the Tool Works</h2>
-          <p className="portfolio-section-intro">Follow the same student response from evidence to feedback, educator review, and rehearsal.</p>
-          <InquiryWalkthrough />
+          <p className="portfolio-section-intro">Follow the data flow, then try the live coaching workspace with fictional student evidence.</p>
+          <InquiryWalkthrough onSessionLocked={onSessionLocked} />
         </> : <>
           <h2 id="walkthrough-title">Illustration</h2>
           <figure className="portfolio-artifact"><img src={example.artifact.src} alt={example.artifact.alt} /><figcaption>{example.artifact.caption}</figcaption></figure>
@@ -146,7 +146,7 @@ function ExampleDetail({ example }: { example: PortfolioExample }) {
 export function Portfolio({ pathname, examples = publishedExamples, onSignOut }: { pathname: string; examples?: readonly PortfolioExample[]; onSignOut?: () => void }) {
   const route = resolvePortfolioPage(pathname, examples)
 
-  if (route.page === 'example') return <PortfolioFrame page="example" onSignOut={onSignOut}><ExampleDetail example={route.example} /></PortfolioFrame>
+  if (route.page === 'example') return <PortfolioFrame page="example" onSignOut={onSignOut}><ExampleDetail example={route.example} onSessionLocked={onSignOut} /></PortfolioFrame>
   if (route.page === 'missing') return <PortfolioFrame page="missing" onSignOut={onSignOut}><div className="portfolio-wrap portfolio-index"><h1>Example Unavailable</h1><a href="/work/">Browse All Work</a></div></PortfolioFrame>
   if (route.page === 'index') return <PortfolioFrame page="index" onSignOut={onSignOut}>
     <div className="portfolio-band"><header className="portfolio-wrap portfolio-index"><h1>All Work</h1><p className="portfolio-lead">Browse examples by the instructional questions they explore.</p></header></div>

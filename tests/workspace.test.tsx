@@ -75,6 +75,20 @@ describe('Workspace interaction and provider-idle boundaries', () => {
     expect(Object.keys(payload).sort()).toEqual(['action', 'educatorInterpretation', 'requestId', 'sourceIds'])
   })
 
+  it('maps data-flow highlights to the real request, context, and answer without sending any request', () => {
+    const onLock = vi.fn()
+    const { container, rerender } = render(<Workspace embedded onLock={onLock} architectureRegion="request-feedback" />)
+    expect(container.querySelector('.request-area')?.hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(screen.getByRole('link', { name: 'Back to the Case Study' }).getAttribute('target')).toBe('_parent')
+    rerender(<Workspace embedded onLock={onLock} architectureRegion="approved-context" />)
+    expect(container.querySelector('.evidence-rail')?.hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(screen.getByRole('textbox', { name: 'Your Interpretation' }).hasAttribute('data-coaching-highlight')).toBe(true)
+    rerender(<Workspace embedded onLock={onLock} architectureRegion="return-suggestion" />)
+    expect(container.querySelector('.suggestion-panel')?.hasAttribute('data-coaching-highlight')).toBe(true)
+    expect(container.querySelector('.request-area')?.hasAttribute('data-coaching-highlight')).toBe(false)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('explicitly calls out the live model call that produced an AI suggestion', async () => {
     const user = userEvent.setup()
     render(<Workspace onLock={() => {}} />)

@@ -23,3 +23,5 @@ For a framed app, render `DiagramDemoFrame` in the view slot and pass the `activ
 The hosted example uses an inline view. For the local Vite example with a frame, open `/diagram-demo.html?view=iframe`.
 
 For an inline walkthrough, pass one target ID or a space-separated list of target IDs as the second argument to `hotspot` when the individual destinations are known. The second argument to `renderDiagram` is the pinned region, which can drive a link to the walkthrough without depending on transient focus or hover. Use `headingLevel="h3"` when the diagram sits inside an existing section.
+
+The case study uses the real coaching workspace at `/work/inquiry/embedded.html`. Vite emits that URL from the standalone workspace entry. Vercel permits only same-origin framing on the embedded URL. Node and arrow buttons send a region ID, and the workspace highlights its existing controls or panels. Model requests use the normal coaching endpoint and start from a workspace button. A successful lock is reported to the parent from the matching iframe and origin.

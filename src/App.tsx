@@ -5,8 +5,10 @@ import { coachResponseSchema, type CoachAction, type Suggestion } from '../share
 import { formatActivity, initialState, reducer, requestFor, type Decision, type Origin } from './features/ai-decision/state'
 import { classifyResponse, GUIDED_PLANNING_WAIT_MS } from './features/ai-decision/failure'
 import { useRevealHighlight } from './features/ai-decision/useRevealHighlight'
-import { coachingToolName, inquiryExamplePath } from './portfolio/catalog'
+import { isCoachingRegion, type CoachingRegion } from './features/ai-decision/coaching-regions'
+import { coachingToolName, inquiryEmbedPath, inquiryExamplePath } from './portfolio/catalog'
 import { SessionGate } from './components/SessionGate'
+import { sessionLockedMessage, useDiagramDemoFrameHighlight } from './components/diagram-demo-helpers'
 import { changeSession } from './components/session'
 import './App.css'
 
@@ -147,9 +149,9 @@ function Sources({ ids, onNavigate }: { ids: string[]; onNavigate?: (id: string)
     }}>{id} ↗</a>)}</div>
 }
 
-function EvidenceRail() {
+function EvidenceRail({ highlighted }: { highlighted: boolean }) {
   const [initiallyOpen] = useState(() => !window.matchMedia?.('(max-width: 1099px)').matches)
-  return <details id="evidence-disclosure" className="evidence-rail" open={initiallyOpen}>
+  return <details id="evidence-disclosure" className="evidence-rail" open={initiallyOpen} data-coaching-highlight={highlighted ? '' : undefined}>
     <summary>Evidence & Lesson Context <span>Read Only</span></summary>
     <div className="rail-content">
       <div className="eyebrow">Grade 5 · Decimal Multiplication</div>
@@ -215,7 +217,9 @@ function SuggestionContent({ suggestion }: { suggestion: Suggestion }) {
   </>
 }
 
-export function Workspace({ onLock }: { onLock: () => void }) {
+export function Workspace({ onLock, embedded = false, architectureRegion = null }: {
+  onLock: () => void; embedded?: boolean; architectureRegion?: CoachingRegion | null
+}) {
   const [state, dispatch] = useReducer(reducer, initialState)
   const active = useRef<{ id: string; controller: AbortController; timer: number } | null>(null)
   const feedback = useRef<HTMLHeadingElement>(null)
@@ -235,8 +239,19 @@ export function Workspace({ onLock }: { onLock: () => void }) {
     const disclosure = document.getElementById('evidence-disclosure') as HTMLDetailsElement | null
     if (disclosure) disclosure.open = window.matchMedia('(min-width: 1100px)').matches
   }, [])
+  useEffect(() => {
+    if (!architectureRegion) return
+    const targets = Array.from(document.querySelectorAll('[data-coaching-highlight]'))
+    if (targets.some(target => {
+      const bounds = target.getBoundingClientRect()
+      return bounds.top >= 0 && bounds.top < window.innerHeight - 48
+    })) return
+    const first = targets[0]
+    if (first) window.scrollBy({ top: first.getBoundingClientRect().top - 16, behavior: 'instant' })
+  }, [architectureRegion])
 
   const busy = !!state.request
+  const highlight = (...regions: (CoachingRegion | undefined)[]) => architectureRegion !== null && regions.includes(architectureRegion) ? '' : undefined
   const inquiryChanged = !!state.confirmedInquiry && state.inquiryDraft.trim() !== state.confirmedInquiry
   const currentAction: CoachAction = state.step === 1 ? 'challenge' : state.step === 2 ? 'refine_inquiry' : 'suggest_activity'
   const navigateToSource = (id: string) => {
@@ -332,7 +347,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
   return <>
     <header className="topbar">
       <Brand />
-      <div className="header-actions"><a className="workspace-example-link" href={inquiryExamplePath}>Back to the Case Study</a><span className="fictional-label">Fictional Grade 5 Data</span>
+      <div className="header-actions"><a className="workspace-example-link" href={inquiryExamplePath} target={embedded ? '_parent' : undefined}>Back to the Case Study</a><span className="fictional-label">Fictional Grade 5 Data</span>
         <button className="text-button" onClick={() => {
           if (window.confirm('Clear your drafts and decisions for a fresh demonstration?')) {
             retire(); dispatch({ type: 'reset' })
@@ -370,7 +385,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
           <p>AI runs only when you ask and never confirms anything for you. You control every final decision.</p>
         </details></div>
       <div className="workspace-grid">
-        <EvidenceRail />
+        <EvidenceRail highlighted={highlight('workspace', 'approved-context') !== undefined} />
         <section className="educator-panel" aria-label="Educator Workspace">
           <nav className="stepper" aria-label="Coaching Steps">{(['Challenge', 'Refine', 'Rehearse'] as const).map((name, index) =>
             <button key={name} aria-current={state.step === index + 1 ? 'step' : undefined}
@@ -399,12 +414,13 @@ export function Workspace({ onLock }: { onLock: () => void }) {
                 Your explanation of what the student evidence may suggest. You can revise it at any time.
               </InfoTip></div>
             <textarea id="interpretation" ref={targetRef('interpretation')} maxLength={2000} rows={5} value={state.educatorInterpretation}
+              data-coaching-highlight={highlight('workspace', 'review', state.step === 1 ? 'approved-context' : undefined)}
               onChange={(event) => edit('educatorInterpretation', event.target.value)} />
             {state.draftSources.educatorInterpretation && <Provenance origin={state.draftSources.educatorInterpretation.origin} action="challenge" />}
             {state.step === 1 && <InterpretationSource state={state} onSelect={selectInterpretation} />}
             <p className="field-note">Your interpretation stays yours, even when you accept an AI question.</p>
             {state.step !== 1 && state.confirmedInterpretation &&
-              <div className="confirmed-inquiry"><span className="eyebrow">Educator-Confirmed Interpretation <InfoTip label="About the Confirmed Interpretation">
+              <div className="confirmed-inquiry" data-coaching-highlight={highlight(state.step === 2 ? 'approved-context' : undefined)}><span className="eyebrow">Educator-Confirmed Interpretation <InfoTip label="About the Confirmed Interpretation">
                 The explanation you've chosen to use for planning. AI suggestions do not confirm it automatically.
               </InfoTip></span><p>{state.confirmedInterpretation}</p>
                 <InterpretationSource state={state} onSelect={selectInterpretation} /></div>}
@@ -415,11 +431,12 @@ export function Workspace({ onLock }: { onLock: () => void }) {
                 </InfoTip></div>
                 <span className="status-label">{state.confirmedInquiry && !inquiryChanged ? 'Educator Confirmed' : 'Your Draft'}</span></div>
               <textarea id="inquiry" ref={targetRef('inquiry')} maxLength={2000} rows={4} value={state.inquiryDraft}
+                data-coaching-highlight={highlight('workspace', 'review', state.step === 2 ? 'approved-context' : undefined)}
                 onChange={(event) => edit('inquiryDraft', event.target.value)} />
               {state.draftSources.inquiryDraft && <Provenance origin={state.draftSources.inquiryDraft.origin} action="refine_inquiry" />}
               {inquiryChanged && <p className="notice">Unconfirmed edits. Confirm your changed inquiry before requesting a rehearsal.</p>}
             </>}
-            <div className="request-area">
+            <div className="request-area" data-coaching-highlight={highlight('request-feedback', 'api')}>
               <div className="support-actions"><button className="primary" onClick={requestSuggestion} disabled={busy || !!state.pending ||
                 (state.step === 1 ? !state.educatorInterpretation.trim() : state.step === 2 ? !state.inquiryDraft.trim() : !state.confirmedInquiry || inquiryChanged)}>
                 {state.guide ? 'Try AI' : state.step === 1 ? state.challengeDecided ? 'Try Another Challenge' : 'Challenge My Interpretation'
@@ -444,10 +461,11 @@ export function Workspace({ onLock }: { onLock: () => void }) {
             {state.step === 2 && state.decisions.at(-1)?.suggestion.action === 'challenge' && state.decisions.at(-1)?.choice === 'rejected' &&
               <p className="notice">Continue with my interpretation: your original question is unchanged. Refinement is optional.</p>}
             {state.step === 3 && <>
-              <div className="confirmed-inquiry"><span className="eyebrow">Educator Confirmed · Request Context</span><p>{state.confirmedInquiry}</p></div>
+              <div className="confirmed-inquiry" data-coaching-highlight={highlight('approved-context')}><span className="eyebrow">Educator Confirmed · Request Context</span><p>{state.confirmedInquiry}</p></div>
               <div className="field-heading"><label htmlFor="activity">Activity Preview</label><span className="status-label">
                 {state.activityNeedsReview ? 'Needs Review' : state.confirmedActivity ? 'Educator Confirmed' : 'Your Draft / Needs Confirmation'}</span></div>
               <textarea id="activity" ref={targetRef('activity')} maxLength={12000} rows={8} value={state.activityDraft}
+                data-coaching-highlight={highlight('workspace', 'review')}
                 placeholder="Write your own activity using the planning support, or request an AI suggestion."
                 onChange={(event) => edit('activityDraft', event.target.value)} />
               {state.draftSources.activityDraft && <Provenance origin={state.draftSources.activityDraft.origin} action="suggest_activity" />}
@@ -460,7 +478,8 @@ export function Workspace({ onLock }: { onLock: () => void }) {
           </div>
         </section>
         <aside className="ai-column" aria-label="Planning Support and Your Decisions">
-          <section ref={targetRef('suggestion-panel')} className={`suggestion-panel ${state.pending ? 'has-suggestion' : ''}`} tabIndex={-1} aria-labelledby="suggestion-title" aria-busy={busy}>
+          <section ref={targetRef('suggestion-panel')} className={`suggestion-panel ${state.pending ? 'has-suggestion' : ''}`} tabIndex={-1} aria-labelledby="suggestion-title" aria-busy={busy}
+            data-coaching-highlight={highlight('api', 'checked-suggestion', 'return-suggestion', 'integration')}>
             <div className="ai-panel-heading"><div><span className="eyebrow">{state.pending ? 'For Your Review / Not Confirmed' : 'Optional Assistance'}</span>
               <h2 id="suggestion-title" ref={feedback} tabIndex={-1}>{state.pending ? actionNames[currentAction] : 'Planning Support'}</h2></div></div>
             <p className="sr-only" role="status">{state.guide && !busy && !state.pending ? 'Guided planning is ready. Your draft is unchanged.' : ''}</p>
@@ -475,7 +494,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
                 <div className="uncertainty"><h3>Uncertainty &amp; Limits</h3><p>{state.pending.suggestion.limitations}</p></div>
                 <details className="activity-detail more-detail"><summary>More Detail</summary>
                   <h3 className="small-heading">Why Investigate This?</h3><p>{state.pending.suggestion.rationale}</p></details>
-                <div className="decision-buttons">
+                <div className="decision-buttons" data-coaching-highlight={highlight('checked-suggestion', 'review')}>
                   <button className="primary" onClick={() => decide('accepted')}>Accept Suggestion</button>
                   <button className="secondary" onClick={() => decide('rejected')}>Reject Suggestion</button>
                 </div><p className="field-note">Accept → editable draft. Reject → your work stays unchanged.</p>
@@ -533,5 +552,15 @@ export function Workspace({ onLock }: { onLock: () => void }) {
 }
 
 export default function App() {
-  return <SessionGate>{onLock => <Workspace onLock={onLock} />}</SessionGate>
+  const embedded = window.parent !== window && window.location.pathname === inquiryEmbedPath
+  return <SessionGate>{onLock => embedded ? <EmbeddedWorkspace onLock={onLock} /> : <Workspace onLock={onLock} />}</SessionGate>
+}
+
+function EmbeddedWorkspace({ onLock }: { onLock: () => void }) {
+  const origin = window.location.origin
+  const region = useDiagramDemoFrameHighlight(origin, isCoachingRegion)
+  return <Workspace embedded architectureRegion={region} onLock={() => {
+    window.parent.postMessage(sessionLockedMessage, origin)
+    onLock()
+  }} />
 }

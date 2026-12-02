@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { frameMessage, httpOrigin, readyMessage } from './diagram-demo-helpers'
+import { frameMessage, httpOrigin, readyMessage, sessionLockedMessage } from './diagram-demo-helpers'
 import './diagram-demo.css'
 
 type HotspotProps = Pick<ButtonHTMLAttributes<HTMLButtonElement>,
@@ -73,19 +73,21 @@ function postHighlight(frame: HTMLIFrameElement | null, activeRegion: string | n
   if (origin) frame?.contentWindow?.postMessage({ type: frameMessage, region: activeRegion }, origin)
 }
 
-export function DiagramDemoFrame({ src, title, activeRegion }: { src: string; title: string; activeRegion: string | null }) {
+export function DiagramDemoFrame({ src, title, activeRegion, onSessionLocked }: {
+  src: string; title: string; activeRegion: string | null; onSessionLocked?: () => void
+}) {
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
-    const receiveReady = (event: MessageEvent<unknown>) => {
+    const receiveFrameMessage = (event: MessageEvent<unknown>) => {
       const element = frame.current
-      if (element && event.source === element.contentWindow && event.origin === httpOrigin(element.src) && event.data === readyMessage) {
-        postHighlight(element, activeRegion)
-      }
+      if (!element || event.source !== element.contentWindow || event.origin !== httpOrigin(element.src)) return
+      if (event.data === readyMessage) postHighlight(element, activeRegion)
+      if (event.data === sessionLockedMessage && event.origin === window.location.origin) onSessionLocked?.()
     }
-    window.addEventListener('message', receiveReady)
+    window.addEventListener('message', receiveFrameMessage)
     postHighlight(frame.current, activeRegion)
-    return () => window.removeEventListener('message', receiveReady)
-  }, [src, activeRegion])
+    return () => window.removeEventListener('message', receiveFrameMessage)
+  }, [src, activeRegion, onSessionLocked])
   return <iframe ref={frame} className="diagram-demo__frame" src={src} title={title}
     onLoad={() => postHighlight(frame.current, activeRegion)} />
 }
