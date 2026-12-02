@@ -1,0 +1,23 @@
+# Diagram and app demonstration
+
+Open `/diagram-demo.html` for an example. The layout shows two panels when the component has room and stacks them on narrower screens. Each marked diagram element previews its matching region on hover or focus. Click, tap, or activate a diagram button to pin the region. Activate it again to clear the pin. Escape also clears it when focus is in the containing page.
+
+Import `DiagramDemo` from `src/components/DiagramDemo.tsx` and `diagramDemoTarget` from `src/components/diagram-demo-helpers.ts`. Give each region a stable string ID. Spread `hotspot(id)` on the native diagram button and `diagramDemoTarget(id, activeRegion)` on each corresponding view element. Use the same ID for every element that should highlight together. The slots accept HTML, React components, or diagram artwork with native HTML buttons overlaid for the interactive points.
+
+```tsx
+type Region = 'review' | 'practice'
+
+<DiagramDemo<Region> diagramTitle="Workflow" viewTitle="Demonstration"
+  renderDiagram={hotspot => <>
+    <button {...hotspot('review')}>Review</button>
+    <button {...hotspot('practice')}>Practice</button>
+  </>}
+  renderView={active => <>
+    <article {...diagramDemoTarget<Region>('review', active)}>Review notes</article>
+    <article {...diagramDemoTarget<Region>('practice', active)}>Practice notes</article>
+  </>} />
+```
+
+For a framed app, render `DiagramDemoFrame` in the view slot and pass the `activeRegion` to it. In the embedded app, call `useDiagramDemoFrameHighlight` from `diagram-demo-helpers.ts` with the exact parent origin and a type guard for supported region IDs. Use the returned active region to mark targets. Both sites must permit the embedding. An unrelated external page needs its own compatible receiver to respond to the diagram.
+
+The hosted example uses an inline view. For the local Vite example with a frame, open `/diagram-demo.html?view=iframe`.
