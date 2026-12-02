@@ -12,7 +12,11 @@
 .playback-track { display: flex; gap: 3px; margin-top: 12px; }
 .playback-track span { flex: 1; height: 3px; background: var(--line); }
 .playback-track [data-visited] { background: var(--le-deep-blue); }
-.playback-scene { scroll-margin-block-start: 1rem; }
+.playback-stage, .playback-sizes { display: grid; grid-template-columns: minmax(0, 1fr); }
+.playback-stage > *, .playback-sizes > * { grid-area: 1 / 1; min-width: 0; }
+.playback-sizes { visibility: hidden; pointer-events: none; }
+.playback-return-slot { min-height: 2.5rem; }
+.playback-scene { align-self: start; scroll-margin-block-start: 1rem; }
 .playback-caption { min-height: 3em; margin: 16px 0; color: var(--le-ink); }
 .playback-screen { border: 1px solid var(--line); border-radius: var(--radius-control); padding: clamp(12px, 2vw, 20px); }
 .playback-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 0; margin: 0 0 12px; border-bottom: 1px solid var(--line); color: var(--le-slate); }

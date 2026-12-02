@@ -95,7 +95,7 @@ describe('Instructional Practice Portfolio', () => {
       expect(player.querySelector('.playback-value [aria-hidden]')!.textContent).toBe(coachingStory[index].draft)
       if (index < coachingStory.length - 1) await user.click(within(player).getByRole('button', { name: 'Next Moment' }))
     }
-    expect(within(player).getByText('Educator Confirmed')).toBeTruthy()
+    expect(within(player.querySelector<HTMLElement>('.playback-scene')!).getByText('Educator Confirmed')).toBeTruthy()
     expect(within(player).getByRole('button', { name: 'Replay' })).toBeTruthy()
     await user.click(within(player).getByRole('button', { name: 'Previous Moment' }))
     expect(within(player).getByText('Moment 9 of 10')).toBeTruthy()
