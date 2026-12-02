@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { evidence } from '../../shared/evidence'
+import { proceduralResponse } from '../../shared/evidence'
 import { DiagramDemo } from '../components/DiagramDemo'
 import { diagramDemoTarget } from '../components/diagram-demo-helpers'
 import { AreaModel } from './AreaModel'
@@ -25,7 +25,7 @@ export function InquiryWalkthrough() {
     setStatus('draft')
   }
 
-  return <DiagramDemo<Region> diagramTitle="Inquiry Workflow" viewTitle="Illustrated Workspace States"
+  return <DiagramDemo<Region> diagramTitle="Inquiry Workflow" viewTitle="Walkthrough"
     renderDiagram={hotspot => <ol className="portfolio-steps">
       {stages.map(({ id, title, description }) => <li key={id}>
         <button {...hotspot(id)}><strong>{title}</strong><span>{description}</span></button>
@@ -36,7 +36,7 @@ export function InquiryWalkthrough() {
         <h3>Student Evidence</h3>
         <div className="portfolio-state-evidence">
           <AreaModel />
-          <div><blockquote>“{evidence[3].text}”</blockquote><p>Fictional Grade 5 response. A correct product leaves the reasoning about hundredths open.</p></div>
+          <div><blockquote>“{proceduralResponse.text}”</blockquote><p>Fictional Grade 5 response. A correct product leaves the reasoning about hundredths open.</p></div>
         </div>
       </section>
       <section {...diagramDemoTarget('judgment', active)} className="portfolio-state">

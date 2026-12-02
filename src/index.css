@@ -41,6 +41,12 @@
   --text-section: 1.5rem;
   --text-body: 1rem;
   --text-small: 0.875rem;
+  --surface-blue: #eef5f8;
+  --surface-teal: #e8f5f2;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --reading-measure: 68ch;
+  --section-space: clamp(32px, 5vw, 64px);
 
   font: 400 var(--text-body)/1.5 Poppins, sans-serif;
   color: var(--le-ink);

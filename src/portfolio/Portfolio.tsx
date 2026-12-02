@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
+import { proceduralResponse } from '../../shared/evidence'
 import { changeSession } from '../components/session'
 import { AreaModel } from './AreaModel'
 import { InquiryWalkthrough } from './InquiryWalkthrough'
-import { examplePath, inquiryDemoPath, publishedExamples, resolvePortfolioPage } from './catalog'
+import { examplePath, publishedExamples, resolvePortfolioPage } from './catalog'
 import type { PortfolioExample } from './catalog'
 import './portfolio.css'
 
@@ -13,29 +14,34 @@ function Cover({ example }: { example: PortfolioExample }) {
     <div className="portfolio-cover-paper">
       <span className="portfolio-cover-subject">Grade 5 · Decimal Multiplication</span>
       <div className="portfolio-cover-figure">
-        <div className="portfolio-cover-math" aria-hidden="true"><span>0.3 × 0.4</span><strong>0.12</strong><small>12 Hundredths</small></div>
+        <div className="portfolio-cover-math" aria-hidden="true"><span>0.3 × 0.4</span><strong>0.12</strong><small>12 Overlapping Hundredths</small></div>
         <AreaModel />
       </div>
     </div>
   </div>
 }
 
-function WorkCard({ example, showCover }: { example: PortfolioExample; showCover: boolean }) {
-  return <article className={showCover ? 'portfolio-work-card' : 'portfolio-work-card portfolio-work-card--text'}>
-    {showCover ? <Cover example={example} /> : null}
+function WorkCard({ example, featured = false }: { example: PortfolioExample; featured?: boolean }) {
+  const href = examplePath(example.slug)
+  return <article className={featured ? 'portfolio-work-card portfolio-work-card--featured' : 'portfolio-work-card'}>
+    <Cover example={example} />
     <div className="portfolio-card-copy">
       <p className="portfolio-label">{example.name}</p>
-      <h3><a href={examplePath(example.slug)}>{example.title}</a></h3>
-      <p>{example.summary}</p>
+      {featured ? <h2>{example.title}</h2> : <h3><a href={href}>{example.title}</a></h3>}
+      <p>{featured ? example.summary : example.instructionalQuestion}</p>
+      {featured && <div className="portfolio-actions">
+        <a className="portfolio-button portfolio-button--primary" href={href}>Explore the Example <span aria-hidden="true">→</span></a>
+        {example.liveDemo && <a className="portfolio-text-action" href={example.liveDemo}>Open the Live Demo</a>}
+      </div>}
       <p className="portfolio-card-audience">{example.audience.join(' · ')}</p>
     </div>
   </article>
 }
 
-function Gallery({ examples, title, showCovers = true }: { examples: readonly PortfolioExample[]; title: string; showCovers?: boolean }) {
+function Gallery({ examples, title }: { examples: readonly PortfolioExample[]; title: string }) {
   return <section className="portfolio-gallery" aria-labelledby="portfolio-gallery-title">
     <h2 id="portfolio-gallery-title">{title}</h2>
-    <div className="portfolio-gallery-grid">{examples.map(example => <WorkCard key={example.slug} example={example} showCover={showCovers} />)}</div>
+    <div className="portfolio-gallery-grid">{examples.map(example => <WorkCard key={example.slug} example={example} />)}</div>
   </section>
 }
 
@@ -70,7 +76,7 @@ function PortfolioFrame({ page, children, onSignOut }: { page: 'home' | 'index' 
           Instructional Practice<span className="portfolio-brand-divider" aria-hidden="true">/</span><span className="portfolio-brand-work">Portfolio</span>
         </a>
         <nav aria-label="Portfolio Navigation">
-          <a href="/" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
+          <a href="/" aria-current={page === 'home' ? 'page' : undefined}>Projects</a>
           <a href="/work/" aria-current={page === 'index' ? 'page' : undefined}>All Work</a>
           {onSignOut ? <SignOut onSuccess={onSignOut} /> : null}
         </nav>
@@ -84,31 +90,40 @@ function PortfolioFrame({ page, children, onSignOut }: { page: 'home' | 'index' 
 }
 
 function ExampleDetail({ example }: { example: PortfolioExample }) {
+  const isInquiry = example.artifact.kind === 'inquiry-walkthrough'
   return <>
     <div className="portfolio-band">
-      <header className="portfolio-wrap portfolio-hero portfolio-hero--example">
+      <header className="portfolio-wrap portfolio-case-header">
         <div>
           <a className="portfolio-back" href="/work/">← All Work</a>
           <p className="portfolio-label">{example.name} · {example.status}</p>
           <h1>{example.title}</h1>
           <p className="portfolio-lead">{example.summary}</p>
+          <div className="portfolio-case-question">
+            <h2>The Instructional Question</h2>
+            <p>{example.instructionalQuestion}</p>
+          </div>
           <div className="portfolio-actions">
-            <a className="portfolio-button portfolio-button--primary" href="#walkthrough">{example.artifact.kind === 'inquiry-walkthrough' ? 'Walk Through the Example' : 'View the Illustration'}</a>
-            {example.liveDemo ? <a className="portfolio-button portfolio-button--secondary" href={example.liveDemo}>Open the Live Workspace <span aria-hidden="true">↗</span></a> : null}
+            <a className="portfolio-button portfolio-button--primary" href="#walkthrough">{isInquiry ? 'Walk Through the Example' : 'View the Illustration'}</a>
+            {example.liveDemo ? <a className="portfolio-text-action" href={example.liveDemo}>{isInquiry ? 'Open the Live Workspace' : 'Open the Live Demo'}</a> : null}
           </div>
         </div>
-        <Cover example={example} />
+        {isInquiry ? <div className="portfolio-case-evidence">
+          <p className="portfolio-label">Fictional Grade 5 Student Response</p>
+          <blockquote>“{proceduralResponse.text}”</blockquote>
+          <p className="portfolio-evidence-note">The product is correct. What does the explanation tell us about the student's reasoning?</p>
+        </div> : <Cover example={example} />}
       </header>
     </div>
     <div className="portfolio-wrap portfolio-detail">
-      <section className="portfolio-context" aria-labelledby="portfolio-question">
-        <div><h2 id="portfolio-question">The Instructional Question</h2><p>{example.instructionalQuestion}</p></div>
-        <dl><dt>Audience</dt><dd>{example.audience.join(', ')}</dd><dt>Contribution</dt><dd>{example.contribution}</dd></dl>
-      </section>
+      <dl className="portfolio-context">
+        <div><dt>Audience</dt><dd>{example.audience.join(', ')}</dd></div>
+        <div><dt>Contribution</dt><dd>{example.contribution}</dd></div>
+      </dl>
       <section id="walkthrough" className="portfolio-walkthrough" aria-labelledby="walkthrough-title">
         {example.artifact.kind === 'inquiry-walkthrough' ? <>
           <h2 id="walkthrough-title">Walk Through the Example</h2>
-          <p className="portfolio-section-intro">Explore three decisions using fictional data and built-in guidance.</p>
+          <p className="portfolio-section-intro">Read the student response, choose how to interpret it, and see what teachers could rehearse together.</p>
           <InquiryWalkthrough />
         </> : <>
           <h2 id="walkthrough-title">Illustration</h2>
@@ -138,24 +153,15 @@ export function Portfolio({ pathname, examples = publishedExamples, onSignOut }:
     <div className="portfolio-wrap"><Gallery examples={examples} title="Published Examples" /></div>
   </PortfolioFrame>
 
-  const featured = examples[0]
+  const [featured, ...moreProjects] = examples
   return <PortfolioFrame page="home" onSignOut={onSignOut}>
-    <div className="portfolio-band">
-      <div className="portfolio-wrap portfolio-hero">
-        <div className="portfolio-hero-copy">
-          <h1>Projects</h1>
-          <p className="portfolio-lead">Examples for exploring decisions about teaching, coaching, and professional learning.</p>
-          <div className="portfolio-actions">
-            <a className="portfolio-button portfolio-button--primary" href="/work/">Browse All Work <span aria-hidden="true">→</span></a>
-            {examples.some(example => example.liveDemo === inquiryDemoPath) ? <a className="portfolio-button portfolio-button--secondary" href={inquiryDemoPath}>Open Inquiry Workspace <span aria-hidden="true">↗</span></a> : null}
-          </div>
-        </div>
-        {featured ? <figure className="portfolio-feature">
-          <Cover example={featured} />
-          <figcaption><strong>{featured.name}</strong><a href={examplePath(featured.slug)}>Explore the Example <span aria-hidden="true">→</span></a></figcaption>
-        </figure> : null}
-      </div>
+    <div className="portfolio-wrap portfolio-projects">
+      <header className="portfolio-projects-heading">
+        <h1>Projects</h1>
+        <p className="portfolio-lead">Explore examples of how educators use evidence, make instructional decisions, and plan what to try next.</p>
+      </header>
+      {featured ? <WorkCard example={featured} featured /> : null}
+      {moreProjects.length ? <Gallery examples={moreProjects} title="More Projects" /> : null}
     </div>
-    <div className="portfolio-wrap"><Gallery examples={examples} title="Selected Examples" showCovers={false} /></div>
   </PortfolioFrame>
 }

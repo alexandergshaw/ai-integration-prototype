@@ -27,8 +27,10 @@ describe('Instructional Practice Portfolio', () => {
   it('links from the home and work index to the example and preserves direct access to the gated workspace', () => {
     const { rerender } = render(<Portfolio pathname="/" />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects')
-    expect(screen.getByRole('link', { name: 'Open Inquiry Workspace' }).getAttribute('href')).toBe(inquiryDemoPath)
-    expect(screen.getByRole('link', { name: 'From Student Evidence to a PLC Rehearsal' }).getAttribute('href')).toBe('/work/inquiry/')
+    expect(screen.getByRole('link', { name: 'Open the Live Demo' }).getAttribute('href')).toBe(inquiryDemoPath)
+    expect(screen.getByRole('link', { name: 'Explore the Example' }).getAttribute('href')).toBe('/work/inquiry/')
+    expect(screen.getByRole('heading', { name: 'From Student Evidence to a PLC Rehearsal' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'More Projects' })).toBeNull()
 
     rerender(<Portfolio pathname="/work/" />)
     expect(screen.getByRole('link', { name: 'All Work' }).getAttribute('aria-current')).toBe('page')
@@ -37,7 +39,11 @@ describe('Instructional Practice Portfolio', () => {
 
   it('reuses the card and detail layout for an illustration with no live demo, while excluding it from public routes', () => {
     const examples = [...publishedExamples, illustration]
-    const { rerender } = render(<Portfolio pathname="/work/" examples={examples} />)
+    const { rerender } = render(<Portfolio pathname="/" examples={examples} />)
+    expect(screen.getByRole('heading', { name: 'More Projects' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: illustration.title }).getAttribute('href')).toBe('/work/unpublished-layout-fixture/')
+
+    rerender(<Portfolio pathname="/work/" examples={examples} />)
     expect(screen.getByRole('link', { name: illustration.title }).getAttribute('href')).toBe('/work/unpublished-layout-fixture/')
     expect(screen.getByRole('img', { name: 'Two bars of unequal length' })).toBeTruthy()
 
