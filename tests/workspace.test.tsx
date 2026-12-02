@@ -53,7 +53,7 @@ describe('Workspace interaction and provider-idle boundaries', () => {
 
   it('frames the workspace as a prototype with optional AI and guided support', () => {
     render(<Workspace onLock={() => {}} />)
-    expect(screen.getByRole('heading', { name: 'AI Coaching Workspace' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'AI Integrated Coaching Tool' })).toBeTruthy()
     expect(screen.getByText('Prototype')).toBeTruthy()
     expect(screen.getByText('Fictional Grade 5 Data')).toBeTruthy()
     expect(screen.getByText('Optional Assistance')).toBeTruthy()

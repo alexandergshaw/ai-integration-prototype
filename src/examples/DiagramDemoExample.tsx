@@ -40,7 +40,7 @@ function FramedView() {
 export function DiagramDemoExample({ framed, child }: { framed: boolean; child: boolean }) {
   if (child) return <FramedView />
   return <main className="diagram-example">
-    <a href={inquiryExamplePath}>Inquiry Example</a>
+    <a href={inquiryExamplePath}>Back to the Case Study</a>
     <h1>From Evidence to Rehearsal</h1>
     <DiagramDemo<Region> diagramTitle="Coaching Workflow" viewTitle="Workspace Demonstration"
       renderDiagram={hotspot => <ol className="diagram-example-steps">
