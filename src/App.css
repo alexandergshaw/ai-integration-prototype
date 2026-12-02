@@ -148,6 +148,8 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
 .gate { width: 100%; min-height: 100svh; margin: 0; padding: clamp(14px, 5vw, 40px); display: grid; place-items: center; background: var(--le-warm); }
 .gate-card { width: min(100%, 540px); min-width: 0; padding: clamp(18px, 4vw, 40px); background: var(--le-white); border: 1px solid var(--line); border-top: 4px solid var(--le-teal); border-radius: 12px; }
 .gate-card > .brand { margin-bottom: 16px; }
+.workspace-example-link { font-size: var(--text-small); }
+.gate-card > .workspace-example-link { display: inline-block; margin-bottom: 12px; }
 .gate-card > .brand span { color: var(--le-slate); }
 .gate-card > p:not(.brand) { color: var(--le-slate); margin: 0; }
 .gate-card form { display: grid; gap: 12px; margin: 28px 0 20px; }

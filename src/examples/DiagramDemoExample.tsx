@@ -1,5 +1,6 @@
 import { DiagramDemo, DiagramDemoFrame } from '../components/DiagramDemo'
 import { diagramDemoTarget, useDiagramDemoFrameHighlight } from '../components/diagram-demo-helpers'
+import { inquiryExamplePath } from '../portfolio/catalog'
 import './diagram-example.css'
 
 const steps = [
@@ -39,7 +40,7 @@ function FramedView() {
 export function DiagramDemoExample({ framed, child }: { framed: boolean; child: boolean }) {
   if (child) return <FramedView />
   return <main className="diagram-example">
-    <a href="/">Inquiry prototype</a>
+    <a href={inquiryExamplePath}>Inquiry example</a>
     <h1>From evidence to rehearsal</h1>
     <DiagramDemo<Region> diagramTitle="Coaching workflow" viewTitle="Workspace demonstration"
       renderDiagram={hotspot => <ol className="diagram-example-steps">
