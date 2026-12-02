@@ -10,3 +10,4 @@ Add a titled PR link here after its CI and Vercel preview verification pass.
 - [#25 Add Portfolio Sign-In and Title Case](https://github.com/alexandergshaw/ai-integration-prototype/pull/25)
 - [#28 Polish the Projects Portfolio and Inquiry Case Study](https://github.com/alexandergshaw/ai-integration-prototype/pull/28)
 - [#29 Rename the AI Integrated Coaching Tool](https://github.com/alexandergshaw/ai-integration-prototype/pull/29)
+- [#30 Add the AI Integration Architecture Walkthrough](https://github.com/alexandergshaw/ai-integration-prototype/pull/30)
