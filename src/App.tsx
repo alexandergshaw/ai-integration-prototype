@@ -242,7 +242,8 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
   useEffect(() => {
     if (!architectureRegion) return
     const timer = window.setTimeout(() => {
-      const first = document.querySelector('[data-coaching-highlight]')
+      const first = document.querySelector('.decision-buttons[data-coaching-highlight]')
+        ?? document.querySelector('[data-coaching-highlight]')
       if (!first) return
       const { top } = first.getBoundingClientRect()
       if (top >= 12 && top < window.innerHeight - 48) return
@@ -416,7 +417,7 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
                 Your explanation of what the student evidence may suggest. You can revise it at any time.
               </InfoTip></div>
             <textarea id="interpretation" ref={targetRef('interpretation')} maxLength={2000} rows={5} value={state.educatorInterpretation}
-              data-coaching-highlight={highlight('workspace', 'review', state.step === 1 ? 'approved-context' : undefined)}
+              data-coaching-highlight={highlight('workspace', state.step === 1 ? 'review' : undefined, state.step === 1 ? 'approved-context' : undefined)}
               onChange={(event) => edit('educatorInterpretation', event.target.value)} />
             {state.draftSources.educatorInterpretation && <Provenance origin={state.draftSources.educatorInterpretation.origin} action="challenge" />}
             {state.step === 1 && <InterpretationSource state={state} onSelect={selectInterpretation} />}
@@ -433,13 +434,13 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
                 </InfoTip></div>
                 <span className="status-label">{state.confirmedInquiry && !inquiryChanged ? 'Educator Confirmed' : 'Your Draft'}</span></div>
               <textarea id="inquiry" ref={targetRef('inquiry')} maxLength={2000} rows={4} value={state.inquiryDraft}
-                data-coaching-highlight={highlight('workspace', 'review', state.step === 2 ? 'approved-context' : undefined)}
+                data-coaching-highlight={highlight('workspace', state.step === 2 ? 'review' : undefined, state.step === 2 ? 'approved-context' : undefined)}
                 onChange={(event) => edit('inquiryDraft', event.target.value)} />
               {state.draftSources.inquiryDraft && <Provenance origin={state.draftSources.inquiryDraft.origin} action="refine_inquiry" />}
               {inquiryChanged && <p className="notice">Unconfirmed edits. Confirm your changed inquiry before requesting a rehearsal.</p>}
             </>}
-            <div className="request-area" data-coaching-highlight={highlight('request-feedback', 'api')}>
-              <div className="support-actions"><button className="primary" onClick={requestSuggestion} disabled={busy || !!state.pending ||
+            <div className="request-area" data-coaching-highlight={highlight('api')}>
+              <div className="support-actions"><button className="primary" data-coaching-highlight={highlight('request-feedback')} onClick={requestSuggestion} disabled={busy || !!state.pending ||
                 (state.step === 1 ? !state.educatorInterpretation.trim() : state.step === 2 ? !state.inquiryDraft.trim() : !state.confirmedInquiry || inquiryChanged)}>
                 {state.guide ? 'Try AI' : state.step === 1 ? state.challengeDecided ? 'Try Another Challenge' : 'Challenge My Interpretation'
                   : state.step === 2 ? 'Suggest a Stronger PLC Question' : 'Suggest a PLC Activity'}
@@ -454,11 +455,11 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
                 <button className="secondary" onClick={stop}>Cancel Request</button>
               </div>}
             </div>
-            {state.step === 1 && <button className="secondary confirm-button" disabled={!state.educatorInterpretation.trim() || busy || !!state.pending}
+            {state.step === 1 && <button className="secondary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.educatorInterpretation.trim() || busy || !!state.pending}
               onClick={confirmStep1}>
               {state.challengeDecided ? 'Confirm Interpretation and Continue →' : 'Continue With My Interpretation →'}
             </button>}
-            {state.step === 2 && <button className="secondary confirm-button" disabled={!state.inquiryDraft.trim() || busy || !!state.pending}
+            {state.step === 2 && <button className="secondary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.inquiryDraft.trim() || busy || !!state.pending}
               onClick={confirmInquiry}>Confirm Inquiry →</button>}
             {state.step === 2 && state.decisions.at(-1)?.suggestion.action === 'challenge' && state.decisions.at(-1)?.choice === 'rejected' &&
               <p className="notice">Continue with my interpretation: your original question is unchanged. Refinement is optional.</p>}
@@ -473,7 +474,7 @@ export function Workspace({ onLock, embedded = false, architectureRegion = null 
               {state.draftSources.activityDraft && <Provenance origin={state.draftSources.activityDraft.origin} action="suggest_activity" />}
               {state.activityNeedsReview && <div className="notice">Review this activity for alignment with your confirmed inquiry before confirming it.
                 <button className="secondary" disabled={inquiryChanged || busy} onClick={() => dispatch({ type: 'reviewActivity' })}>Review Accepted Activity</button></div>}
-              <button className="secondary confirm-button" disabled={!state.activityDraft.trim() || state.activityNeedsReview || inquiryChanged || busy || !!state.pending}
+              <button className="secondary confirm-button" data-coaching-highlight={highlight('review')} disabled={!state.activityDraft.trim() || state.activityNeedsReview || inquiryChanged || busy || !!state.pending}
                 onClick={confirmActivity}>Confirm Activity</button>
               <p className="field-note">Confirmation means you choose to bring this rehearsal to discussion—not that the team has selected a classroom change.</p>
             </>}

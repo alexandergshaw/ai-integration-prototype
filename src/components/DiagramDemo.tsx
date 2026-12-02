@@ -11,6 +11,7 @@ type HotspotProps = Pick<ButtonHTMLAttributes<HTMLButtonElement>,
 type DiagramDemoProps<Region extends string> = {
   diagramTitle: string
   viewTitle: string
+  instructions?: string
   headingLevel?: 'h2' | 'h3'
   interaction?: 'select' | 'preview'
   renderDiagram: (hotspot: (region: Region, targetIds?: string) => HotspotProps, pinnedRegion: Region | null) => ReactNode
@@ -18,7 +19,7 @@ type DiagramDemoProps<Region extends string> = {
 }
 
 export function DiagramDemo<Region extends string>({
-  diagramTitle, viewTitle, headingLevel: Heading = 'h2', interaction = 'select', renderDiagram, renderView,
+  diagramTitle, viewTitle, instructions, headingLevel: Heading = 'h2', interaction = 'select', renderDiagram, renderView,
 }: DiagramDemoProps<Region>) {
   const diagramHeadingId = useId()
   const instructionsId = useId()
@@ -73,9 +74,9 @@ export function DiagramDemo<Region extends string>({
     <div className="diagram-demo__grid">
       <section className="diagram-demo__panel" aria-labelledby={diagramHeadingId} aria-describedby={instructionsId}>
         <Heading id={diagramHeadingId}>{diagramTitle}</Heading>
-        <p className="diagram-demo__instructions" id={instructionsId}>{previewOnly
+        <p className="diagram-demo__instructions" id={instructionsId}>{instructions ?? (previewOnly
           ? 'Hover, tab to, or touch and hold a node or arrow to preview its matching app region.'
-          : 'Hover or focus a step to see where it appears. Select it to keep the highlight.'}</p>
+          : 'Hover or focus a step to see where it appears. Select it to keep the highlight.')}</p>
         {renderDiagram(hotspot, pinned)}
       </section>
       <section className="diagram-demo__panel" id={viewId} aria-labelledby={viewHeadingId}>
@@ -91,8 +92,8 @@ function postHighlight(frame: HTMLIFrameElement | null, activeRegion: string | n
   if (origin) frame?.contentWindow?.postMessage({ type: frameMessage, region: activeRegion }, origin)
 }
 
-export function DiagramDemoFrame({ src, title, activeRegion, onSessionLocked }: {
-  src: string; title: string; activeRegion: string | null; onSessionLocked?: () => void
+export function DiagramDemoFrame({ src, title, name, activeRegion, onSessionLocked }: {
+  src: string; title: string; name?: string; activeRegion: string | null; onSessionLocked?: () => void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
@@ -106,7 +107,7 @@ export function DiagramDemoFrame({ src, title, activeRegion, onSessionLocked }: 
     postHighlight(frame.current, activeRegion)
     return () => window.removeEventListener('message', receiveFrameMessage)
   }, [src, activeRegion, onSessionLocked])
-  return <iframe ref={frame} className="diagram-demo__frame" src={src} title={title}
+  return <iframe ref={frame} className="diagram-demo__frame" src={src} title={title} name={name}
     onLoad={() => postHighlight(frame.current, activeRegion)} />
 }
 

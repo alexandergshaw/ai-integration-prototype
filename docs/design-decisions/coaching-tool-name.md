@@ -11,16 +11,7 @@ Use **AI Integrated Coaching Tool** as the portfolio project name and the live w
 
 ## Walkthrough and architecture pairing
 
-Place **How the Tool Works** after the case study’s fictional student response and instructional question. Put a labeled system diagram beside the embedded app walkthrough on desktop. Stack the panels on mobile and give visitors a direct link to the walkthrough. In this case study the `DiagramDemo` component previews a region on hover, keyboard focus, or touch hold, and clears the preview when that interaction ends.
-
-| Diagram Node | Corresponding Walkthrough View |
-| --- | --- |
-| Educator Workspace | The fictional response, approved evidence, and editable educator draft |
-| Coaching API | A short explanation of how the service checks access and reconstructs approved sources when the educator requests feedback |
-| AI Integration | The suggestion and citations returned to the shared live workspace |
-| Educator Review in the Workspace | The visitor accepts or rejects the suggestion, edits the draft, then confirms it separately |
-
-Show built-in guidance as a separate path in the workspace. Use plain-language action labels on interactive arrows and distinguish **AI Integration** with a labeled external boundary. Show the response from **AI Integration** returning through the Coaching API for output and citation validation before it reaches the workspace. Put educator review inside the workspace as a human decision. Keep data details such as request fields, source validation, and response checks in expandable notes. Provide the same explanation as readable text and show where a node or arrow maps to several view regions. The embedded walkthrough and the standalone workspace use the same interface and authenticated coaching API. Visitors can request live feedback in either view.
+The case study now opens the walkthrough with two fictional responses and a coaching question. A three-participant diagram traces the request, the draft and evidence, the returned suggestion, and the educator’s decision. Each arrow previews a corresponding part of the live workspace. The educator can jump directly to the real feedback panel. The service details are available under **How the Tool Handles Data**. See the [live walkthrough decision](live-architecture-walkthrough.md) for the current mapping and research.
 
 Start with the fictional Grade 5 case. Verify that keyboard focus, pointer hover, and touch reach the same mapped regions and that the explanation works in reading order at 200% zoom. Exercise the mapping with a second example fixture before promoting it as a generic project pattern.
 

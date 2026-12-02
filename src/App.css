@@ -260,8 +260,10 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
   outline: 3px solid transparent;
   outline-offset: 3px;
 }
+.workspace--embedded .primary[data-coaching-highlight] { color: var(--le-deep-blue); }
 .workspace--embedded [data-coaching-highlight] {
-  outline-color: var(--le-deep-blue);
+  outline: 3px solid var(--le-deep-blue);
+  outline-offset: 3px;
   box-shadow: inset 4px 0 0 var(--le-teal);
   background: var(--surface-teal);
 }
@@ -270,7 +272,7 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: var(--
   .workspace--embedded .workspace-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .workspace--embedded :is(.evidence-rail, textarea, .confirmed-inquiry, .request-area, .suggestion-panel, .decision-buttons) {
+  .workspace--embedded :is(.evidence-rail, textarea, .confirmed-inquiry, .request-area, .support-actions .primary, .confirm-button, .suggestion-panel, .decision-buttons) {
     transition: outline-color .16s ease, box-shadow .16s ease, background-color .16s ease;
   }
 }

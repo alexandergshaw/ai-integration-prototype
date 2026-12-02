@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { proceduralResponse } from '../../shared/evidence'
+import { conceptualResponse, proceduralResponse } from '../../shared/evidence'
 import { changeSession } from '../components/session'
 import { AreaModel } from './AreaModel'
 import { InquiryWalkthrough } from './InquiryWalkthrough'
@@ -108,11 +108,7 @@ function ExampleDetail({ example, onSessionLocked }: { example: PortfolioExample
             {example.liveDemo ? <a className="portfolio-text-action" href={example.liveDemo}>{isInquiry ? 'Open the Live Workspace' : 'Open the Live Demo'}</a> : null}
           </div>
         </div>
-        {isInquiry ? <div className="portfolio-case-evidence">
-          <p className="portfolio-label">Fictional Grade 5 Student Response</p>
-          <blockquote>“{proceduralResponse.text}”</blockquote>
-          <p className="portfolio-evidence-note">The product is correct. What does the explanation tell us about the student's reasoning?</p>
-        </div> : <Cover example={example} />}
+        <Cover example={example} />
       </header>
     </div>
     <div className="portfolio-wrap portfolio-detail">
@@ -122,8 +118,14 @@ function ExampleDetail({ example, onSessionLocked }: { example: PortfolioExample
       </dl>
       <section id="walkthrough" className="portfolio-walkthrough" aria-labelledby="walkthrough-title">
         {example.artifact.kind === 'inquiry-walkthrough' ? <>
-          <h2 id="walkthrough-title">How the Tool Works</h2>
-          <p className="portfolio-section-intro">Follow the data flow, then try the live coaching workspace with fictional student evidence.</p>
+          <h2 id="walkthrough-title">Two Ways to Explain 0.12</h2>
+          <div className="portfolio-work-samples" role="group" aria-label="Fictional Grade 5 Student Work">
+            {([['A', conceptualResponse], ['C', proceduralResponse]] as const).map(([label, source]) => (
+              <figure key={label}><figcaption>Fictional Student Work {label}</figcaption>
+                <blockquote>“{source.text}”</blockquote></figure>
+            ))}
+          </div>
+          <p className="portfolio-evidence-question">Both students got 0.12. What would you ask next to understand their reasoning?</p>
           <InquiryWalkthrough onSessionLocked={onSessionLocked} />
         </> : <>
           <h2 id="walkthrough-title">Illustration</h2>
