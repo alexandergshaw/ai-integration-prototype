@@ -33,4 +33,5 @@ function localApi(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), localApi()],
+  build: { rolldownOptions: { input: ['index.html', 'diagram-demo.html'] } },
 })

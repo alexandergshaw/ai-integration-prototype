@@ -1,0 +1,39 @@
+.diagram-demo {
+  --diagram-blue: var(--le-deep-blue, #004b75);
+  --diagram-teal: var(--le-teal, #40c1ac);
+  --diagram-ink: var(--le-ink, #203941);
+  --diagram-slate: var(--le-slate, #45616a);
+  --diagram-white: var(--le-white, #fff);
+  --diagram-warm: var(--le-warm, #f3f3ed);
+  container-type: inline-size;
+}
+
+.diagram-demo__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 3vw, 24px);
+  align-items: start;
+}
+
+@container (min-width: 44rem) {
+  .diagram-demo__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+
+.diagram-demo__panel {
+  min-width: 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line, #d5dedc);
+  border-radius: 10px;
+  background: var(--diagram-white);
+  color: var(--diagram-ink);
+}
+
+.diagram-demo__panel > h2:first-child { margin: 0; font-size: var(--text-section, 1.5rem); color: var(--diagram-blue); }
+.diagram-demo__instructions { margin: 8px 0 16px; color: var(--diagram-slate); }
+.diagram-demo__frame { display: block; width: 100%; min-height: 24rem; border: 0; margin-top: 16px; }
+
+[data-diagram-demo-active] { box-shadow: inset 4px 0 0 var(--le-teal, #40c1ac); }
+[data-diagram-demo-highlight] {
+  outline: 3px solid var(--le-deep-blue, #004b75);
+  outline-offset: 2px;
+}
