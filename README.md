@@ -1,4 +1,8 @@
-# Inquiry
+# Instructional practice portfolio
+
+The portfolio opens at `/`, all published work is listed at `/work/`, and Inquiry has a public walkthrough at `/work/inquiry/`. Its live prototype is access-gated at `/work/inquiry/demo/`. Add approved examples to `src/portfolio/catalog.ts` to give them a card and a shareable page. Keep unpublished artifacts outside this browser-visible catalog.
+
+## Inquiry prototype
 
 **AI supports educator thinking; educators own the decisions.**
 

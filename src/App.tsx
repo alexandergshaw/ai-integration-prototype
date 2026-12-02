@@ -5,6 +5,7 @@ import { coachResponseSchema, type CoachAction, type Suggestion } from '../share
 import { formatActivity, initialState, reducer, requestFor, type Origin } from './features/ai-decision/state'
 import { classifyResponse, GUIDED_PLANNING_WAIT_MS } from './features/ai-decision/failure'
 import { useRevealHighlight } from './features/ai-decision/useRevealHighlight'
+import { inquiryExamplePath } from './portfolio/catalog'
 import './App.css'
 
 const actionNames: Record<CoachAction, string> = {
@@ -217,6 +218,7 @@ function Gate({ onAuthenticated }: { onAuthenticated: () => void }) {
   return <main className="gate">
     <section className="gate-card" aria-labelledby="gate-title">
       <Brand />
+      <a className="workspace-example-link" href={inquiryExamplePath}>← Back to the Inquiry example</a>
       <h1 id="gate-title">AI Coaching Workspace</h1>
       <p>Review evidence, draft an inquiry, and plan a rehearsal. AI suggestions are optional.</p>
       <form onSubmit={async (event) => {
@@ -370,7 +372,7 @@ export function Workspace({ onLock }: { onLock: () => void }) {
   return <>
     <header className="topbar">
       <Brand linked />
-      <div className="header-actions"><span className="fictional-label">Fictional Grade 5 data</span>
+      <div className="header-actions"><a className="workspace-example-link" href={inquiryExamplePath}>Back to the Inquiry example</a><span className="fictional-label">Fictional Grade 5 data</span>
         <button className="text-button" onClick={() => {
           if (window.confirm('Clear your drafts and decisions for a fresh demonstration?')) {
             retire(); dispatch({ type: 'reset' })
