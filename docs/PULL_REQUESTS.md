@@ -8,3 +8,4 @@ Add a titled PR link here after its CI and Vercel preview verification pass.
 - [#23 Make the portfolio the home for multiple examples](https://github.com/alexandergshaw/ai-integration-prototype/pull/23)
 - [#24 Build the instructional practice portfolio](https://github.com/alexandergshaw/ai-integration-prototype/pull/24)
 - [#25 Add Portfolio Sign-In and Title Case](https://github.com/alexandergshaw/ai-integration-prototype/pull/25)
+- [#28 Polish the Projects Portfolio and Inquiry Case Study](https://github.com/alexandergshaw/ai-integration-prototype/pull/28)
